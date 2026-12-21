@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./portfolio-premium.css";
 
 @layer base {
   html {

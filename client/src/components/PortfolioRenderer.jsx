@@ -146,20 +146,26 @@ export function PortfolioRenderer({
     showContact,
   };
 
-  if (themeSlug === 'minimal') return <MinimalLayout {...shared} />;
-  if (themeSlug === 'developer') return <DeveloperTerminalLayout {...shared} />;
-  if (themeSlug === 'bento-grid') return <BentoGridLayout {...shared} />;
-  if (themeSlug === 'creative') return <CreativeGalleryLayout {...shared} />;
-  if (themeSlug === 'glass') return <GlassLayout {...shared} />;
-  if (themeSlug === 'neo-brutalism') return <NeoBrutalismLayout {...shared} />;
-  if (themeSlug === 'timeline') return <TimelineLayout {...shared} />;
-  if (themeSlug === 'sidebar') return <SidebarLayout {...shared} />;
-  if (themeSlug === 'magazine') return <MagazineLayout {...shared} />;
-  if (themeSlug === 'desktop-os') return <DesktopOsLayout {...shared} />;
-  if (themeSlug === 'rpg-quest') return <RpgQuestLayout {...shared} />;
-  if (themeSlug === 'streaming') return <StreamingLayout {...shared} />;
-  if (themeSlug === 'blueprint') return <BlueprintLayout {...shared} />;
-  return <ModernSidebarLayout {...shared} />;
+  const wrapPremium = (layout) => (
+    <div className="ph-portfolio-premium" data-theme={themeSlug}>
+      {layout}
+    </div>
+  );
+
+  if (themeSlug === 'minimal') return wrapPremium(<MinimalLayout {...shared} />);
+  if (themeSlug === 'developer') return wrapPremium(<DeveloperTerminalLayout {...shared} />);
+  if (themeSlug === 'bento-grid') return wrapPremium(<BentoGridLayout {...shared} />);
+  if (themeSlug === 'creative') return wrapPremium(<CreativeGalleryLayout {...shared} />);
+  if (themeSlug === 'glass') return wrapPremium(<GlassLayout {...shared} />);
+  if (themeSlug === 'neo-brutalism') return wrapPremium(<NeoBrutalismLayout {...shared} />);
+  if (themeSlug === 'timeline') return wrapPremium(<TimelineLayout {...shared} />);
+  if (themeSlug === 'sidebar') return wrapPremium(<SidebarLayout {...shared} />);
+  if (themeSlug === 'magazine') return wrapPremium(<MagazineLayout {...shared} />);
+  if (themeSlug === 'desktop-os') return wrapPremium(<DesktopOsLayout {...shared} />);
+  if (themeSlug === 'rpg-quest') return wrapPremium(<RpgQuestLayout {...shared} />);
+  if (themeSlug === 'streaming') return wrapPremium(<StreamingLayout {...shared} />);
+  if (themeSlug === 'blueprint') return wrapPremium(<BlueprintLayout {...shared} />);
+  return wrapPremium(<ModernSidebarLayout {...shared} />);
 }
 
 /* -------------------------------------------------------------------------- */
