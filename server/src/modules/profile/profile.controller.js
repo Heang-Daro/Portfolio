@@ -17,3 +17,11 @@ export const updateMe = asyncHandler(async (req, res) => {
     data: { profile },
   });
 });
+
+export const uploadPhoto = asyncHandler(async (req, res) => {
+  const profile = await profileService.uploadProfilePhoto(req.user.id, req.file);
+  sendSuccess(res, {
+    message: 'Profile photo uploaded',
+    data: { profile },
+  });
+});

@@ -36,6 +36,12 @@ export function errorHandler(err, req, res, _next) {
   } else if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Invalid or expired authentication token';
+  } else if (err.name === 'MulterError') {
+    statusCode = 400;
+    message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the 2 MB size limit'
+        : `File upload error: ${err.message}`;
   }
 
   if (statusCode >= 500) {

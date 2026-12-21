@@ -66,4 +66,33 @@ describe('Profile API', () => {
 
     expect(conflictRes.status).toBe(409);
   });
+
+  it('uploads a profile image file directly and rejects non-image uploads', async () => {
+    const reg = await request(app).post('/api/v1/auth/register').send({
+      fullName: 'Photo User',
+      email: 'photo@example.com',
+      password: 'Password123!',
+      username: 'photouser',
+    });
+    const token = reg.body.data.accessToken;
+
+    const fakePng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const uploadRes = await request(app)
+      .post('/api/v1/profile/me/photo')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('photo', fakePng, { filename: 'avatar.png', contentType: 'image/png' });
+
+    expect(uploadRes.status).toBe(200);
+    expect(uploadRes.body.data.profile.profilePhotoUrl).toMatch(/^data:image\/png;base64,/);
+
+    const badRes = await request(app)
+      .post('/api/v1/profile/me/photo')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('photo', Buffer.from('<script>alert(1)</script>'), {
+        filename: 'xss.html',
+        contentType: 'text/html',
+      });
+
+    expect(badRes.status).toBe(400);
+  });
 });

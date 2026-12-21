@@ -9,10 +9,24 @@ const optionalUrl = z
   })
   .optional();
 
+const optionalPhotoUrl = z
+  .string()
+  .trim()
+  .refine(
+    (val) =>
+      val === '' ||
+      /^https?:\/\/.+/i.test(val) ||
+      /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val),
+    {
+      message: 'Must be a valid http(s) URL or supported image data URI',
+    },
+  )
+  .optional();
+
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   username: usernameSchema.optional(),
-  profilePhotoUrl: optionalUrl,
+  profilePhotoUrl: optionalPhotoUrl,
   professionalTitle: z.string().trim().max(150).optional(),
   bio: z.string().trim().max(2000).optional(),
   location: z.string().trim().max(120).optional(),

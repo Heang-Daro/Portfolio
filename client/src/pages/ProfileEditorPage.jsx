@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
-import { Loader2, Plus, Trash2, Save } from 'lucide-react';
+import { Loader2, Plus, Trash2, Save, Upload, User } from 'lucide-react';
 import { profileService } from '../services/profileService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -8,6 +8,7 @@ import { useToastStore } from '../stores/toastStore.js';
 
 export function ProfileEditorPage() {
   const [loading, setLoading] = useState(true);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { setProfile } = useAuthStore();
   const { addToast } = useToastStore();
 
@@ -16,6 +17,8 @@ export function ProfileEditorPage() {
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { isSubmitting },
   } = useForm({
     defaultValues: {
@@ -44,6 +47,31 @@ export function ProfileEditorPage() {
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: 'languages' });
+  const photoPreviewUrl = watch('profilePhotoUrl');
+
+  async function handlePhotoUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      addToast({ type: 'error', message: 'Image must be 2 MB or smaller' });
+      event.target.value = '';
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const updated = await profileService.uploadPhoto(file);
+      setValue('profilePhotoUrl', updated.profilePhotoUrl || '', { shouldDirty: false });
+      setProfile(updated);
+      addToast({ type: 'success', message: 'Profile photo uploaded' });
+    } catch (err) {
+      addToast({ type: 'error', message: getApiErrorMessage(err, 'Failed to upload photo') });
+    } finally {
+      setUploadingPhoto(false);
+      event.target.value = '';
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -115,6 +143,45 @@ export function ProfileEditorPage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
           <h2 className="text-lg font-semibold text-white">Basic Information</h2>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-2">
+            {photoPreviewUrl ? (
+              <img
+                src={photoPreviewUrl}
+                alt="Profile preview"
+                className="h-20 w-20 rounded-2xl object-cover border border-slate-700"
+              />
+            ) : (
+              <div className="h-20 w-20 rounded-2xl border border-slate-700 bg-slate-950 flex items-center justify-center text-slate-500">
+                <User className="h-8 w-8" />
+              </div>
+            )}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white cursor-pointer">
+                  {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  {uploadingPhoto ? 'Uploading...' : 'Upload Image'}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={handlePhotoUpload}
+                    disabled={uploadingPhoto}
+                    className="hidden"
+                  />
+                </label>
+                {photoPreviewUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setValue('profilePhotoUrl', '', { shouldDirty: true })}
+                    className="px-3 py-2 rounded-lg border border-slate-700 hover:border-rose-500/60 text-xs text-slate-300 hover:text-rose-300"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-slate-400">PNG, JPG, WebP, or GIF up to 2 MB.</p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
@@ -147,10 +214,10 @@ export function ProfileEditorPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Profile Photo URL</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Profile Photo URL (optional)</label>
               <input
                 {...register('profilePhotoUrl')}
-                placeholder="https://..."
+                placeholder="https://... (or use Upload Image above)"
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
               />
             </div>
