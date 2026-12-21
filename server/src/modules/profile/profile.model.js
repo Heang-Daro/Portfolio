@@ -91,6 +91,10 @@ const userProfileSchema = new mongoose.Schema(
       dribbble: { type: String, trim: true, default: '' },
       behance: { type: String, trim: true, default: '' },
       youtube: { type: String, trim: true, default: '' },
+      telegram: { type: String, trim: true, default: '' },
+      facebook: { type: String, trim: true, default: '' },
+      tiktok: { type: String, trim: true, default: '' },
+      inLove: { type: String, trim: true, default: '' },
     },
     languages: {
       type: [languageSchema],

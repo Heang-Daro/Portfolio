@@ -49,6 +49,10 @@ describe('Profile API', () => {
         publicEmail: 'contact@userone.dev',
         socialLinks: {
           github: 'https://github.com/userone',
+          telegram: 'https://t.me/userone',
+          facebook: 'https://facebook.com/userone',
+          tiktok: 'https://tiktok.com/@userone',
+          inLove: 'https://chat-in-love-front.vercel.app/userone',
         },
         languages: [{ name: 'English', proficiency: 'Native' }],
       });
@@ -56,6 +60,10 @@ describe('Profile API', () => {
     expect(patchRes.status).toBe(200);
     expect(patchRes.body.data.profile.professionalTitle).toBe('Staff Software Engineer');
     expect(patchRes.body.data.profile.socialLinks.github).toBe('https://github.com/userone');
+    expect(patchRes.body.data.profile.socialLinks.telegram).toBe('https://t.me/userone');
+    expect(patchRes.body.data.profile.socialLinks.facebook).toBe('https://facebook.com/userone');
+    expect(patchRes.body.data.profile.socialLinks.tiktok).toBe('https://tiktok.com/@userone');
+    expect(patchRes.body.data.profile.socialLinks.inLove).toBe('https://chat-in-love-front.vercel.app/userone');
     expect(patchRes.body.data.profile.languages).toHaveLength(1);
 
     // User 2 cannot claim userone's username

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Github, Globe, Linkedin, Twitter, Youtube } from 'lucide-react';
+import { Github, Globe, Heart, Linkedin, Music2, Send, Twitter, Youtube } from 'lucide-react';
 
 export const SOCIAL_META = [
   { key: 'github', label: 'GitHub', icon: Github },
   { key: 'linkedin', label: 'LinkedIn', icon: Linkedin },
-  { key: 'twitter', label: 'Twitter', icon: Twitter },
+  { key: 'telegram', label: 'Telegram', icon: Send },
+  { key: 'facebook', label: 'Facebook', icon: Globe },
+  { key: 'tiktok', label: 'TikTok', icon: Music2 },
+  { key: 'inLove', label: 'In Love', icon: Heart },
   { key: 'youtube', label: 'YouTube', icon: Youtube },
+  { key: 'twitter', label: 'Twitter', icon: Twitter },
   { key: 'dribbble', label: 'Dribbble', icon: Globe },
   { key: 'behance', label: 'Behance', icon: Globe },
 ];

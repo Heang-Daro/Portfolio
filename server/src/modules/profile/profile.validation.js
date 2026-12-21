@@ -50,6 +50,10 @@ export const updateProfileSchema = z.object({
       dribbble: optionalUrl,
       behance: optionalUrl,
       youtube: optionalUrl,
+      telegram: optionalUrl,
+      facebook: optionalUrl,
+      tiktok: optionalUrl,
+      inLove: optionalUrl,
     })
     .optional(),
   languages: z

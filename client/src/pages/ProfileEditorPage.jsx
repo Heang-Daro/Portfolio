@@ -42,6 +42,10 @@ export function ProfileEditorPage() {
         dribbble: '',
         behance: '',
         youtube: '',
+        telegram: '',
+        facebook: '',
+        tiktok: '',
+        inLove: '',
       },
       languages: [],
     },
@@ -100,6 +104,10 @@ export function ProfileEditorPage() {
             dribbble: profile.socialLinks?.dribbble || '',
             behance: profile.socialLinks?.behance || '',
             youtube: profile.socialLinks?.youtube || '',
+            telegram: profile.socialLinks?.telegram || '',
+            facebook: profile.socialLinks?.facebook || '',
+            tiktok: profile.socialLinks?.tiktok || '',
+            inLove: profile.socialLinks?.inLove || '',
           },
           languages: profile.languages || [],
         });
@@ -241,11 +249,22 @@ export function ProfileEditorPage() {
         <Card className="space-y-4">
           <h2 className="text-lg font-semibold text-white">Social Links</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {['github', 'linkedin', 'twitter', 'dribbble', 'behance', 'youtube'].map((network) => (
-              <FormField key={network} label={network.charAt(0).toUpperCase() + network.slice(1)}>
+            {[
+              { key: 'github', label: 'GitHub', placeholder: 'https://github.com/...' },
+              { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/...' },
+              { key: 'telegram', label: 'Telegram', placeholder: 'https://t.me/...' },
+              { key: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/...' },
+              { key: 'tiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@...' },
+              { key: 'inLove', label: 'In Love', placeholder: 'https://chat-in-love-front.vercel.app/...' },
+              { key: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/...' },
+              { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/...' },
+              { key: 'dribbble', label: 'Dribbble', placeholder: 'https://dribbble.com/...' },
+              { key: 'behance', label: 'Behance', placeholder: 'https://behance.net/...' },
+            ].map((network) => (
+              <FormField key={network.key} label={network.label}>
                 <input
-                  {...register(`socialLinks.${network}`)}
-                  placeholder={`https://${network}.com/...`}
+                  {...register(`socialLinks.${network.key}`)}
+                  placeholder={network.placeholder}
                   className="ph-input"
                 />
               </FormField>
