@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Eye, Loader2, Monitor, Save, Smartphone, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Check, Eye, Palette, Search } from 'lucide-react';
 import { portfolioService } from '../services/portfolioService.js';
 import { profileService } from '../services/profileService.js';
 import {
@@ -11,17 +12,9 @@ import {
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
 import { TemplateThumbnail } from '../components/TemplateThumbnail.jsx';
-import { PortfolioRenderer } from '../components/PortfolioRenderer.jsx';
-
-const FONT_OPTIONS = [
-  'Inter',
-  'Plus Jakarta Sans',
-  'Playfair Display',
-  'DM Sans',
-  'JetBrains Mono',
-  'Roboto',
-  'Merriweather',
-];
+import { ThemePreviewModal } from '../components/ThemePreviewModal.jsx';
+import { ThemeCustomizerPanel } from '../components/ThemeCustomizerPanel.jsx';
+import { Badge, Button, Card, EmptyState, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ThemesPage() {
   const [themes, setThemes] = useState([]);
@@ -29,6 +22,8 @@ export function ThemesPage() {
   const [userContent, setUserContent] = useState(null);
   const [previewTheme, setPreviewTheme] = useState(null);
   const [previewDevice, setPreviewDevice] = useState('desktop');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { addToast } = useToastStore();
@@ -57,6 +52,29 @@ export function ThemesPage() {
       .catch((err) => addToast({ type: 'error', message: getApiErrorMessage(err) }))
       .finally(() => setLoading(false));
   }, [addToast]);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(themes.map((t) => t.category || 'General')));
+    return ['All', ...unique];
+  }, [themes]);
+
+  const filteredThemes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return themes.filter((theme) => {
+      const catMatch = activeCategory === 'All' || (theme.category || 'General') === activeCategory;
+      const textMatch =
+        !q ||
+        theme.name.toLowerCase().includes(q) ||
+        theme.description.toLowerCase().includes(q) ||
+        (theme.category || '').toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+  }, [themes, activeCategory, searchQuery]);
+
+  const activeTheme = useMemo(
+    () => themes.find((t) => t.slug === portfolio?.themeSlug) || null,
+    [themes, portfolio?.themeSlug],
+  );
 
   async function selectTheme(theme) {
     setSaving(true);
@@ -119,6 +137,19 @@ export function ThemesPage() {
     }));
   }
 
+  function resetToThemeDefaults() {
+    if (!activeTheme) return;
+    setPortfolio((prev) => ({
+      ...prev,
+      themeSettings: {
+        ...prev.themeSettings,
+        colors: { ...activeTheme.defaultColors },
+        typography: { ...activeTheme.defaultTypography },
+      },
+    }));
+    addToast({ type: 'info', message: 'Loaded default colors and fonts. Click Save to apply.' });
+  }
+
   async function saveCustomizations() {
     setSaving(true);
     try {
@@ -138,11 +169,7 @@ export function ThemesPage() {
   }
 
   if (loading || !portfolio) {
-    return (
-      <div className="py-16 flex justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <LoadingState label="Loading portfolio templates..." />;
   }
 
   const previewPortfolioConfig = previewTheme
@@ -159,253 +186,204 @@ export function ThemesPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Portfolio Templates & Layout</h1>
-        <p className="text-sm text-slate-400">
-          Choose a portfolio style below. Switching templates never deletes or alters your content.
-        </p>
+      <PageHeader
+        title="Themes & Customization"
+        description="Explore distinct portfolio layouts. Switching templates never deletes or modifies your content."
+        actions={
+          <Link to="/dashboard/preview">
+            <Button variant="secondary" size="sm">
+              <Eye className="h-4 w-4" />
+              Preview & Publish
+            </Button>
+          </Link>
+        }
+      />
+
+      {activeTheme && (
+        <Card padding="p-4 sm:p-5" className="flex flex-wrap items-center justify-between gap-4 border-indigo-500/35 bg-indigo-950/15">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="h-10 w-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300 shrink-0">
+              <Palette className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-indigo-300 uppercase tracking-wider">Active Template</span>
+                <Badge variant="accent">{activeTheme.category}</Badge>
+              </div>
+              <p className="font-semibold text-white truncate">{activeTheme.name}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setPreviewDevice('desktop');
+                setPreviewTheme(activeTheme);
+              }}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Preview Active
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Discovery Controls */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {categories.map((cat) => {
+            const active = activeCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border ${
+                  active
+                    ? 'bg-indigo-600 text-white border-indigo-500'
+                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full md:w-64 shrink-0">
+          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search templates..."
+            className="ph-input pl-9"
+            aria-label="Search templates"
+          />
+        </div>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {themes.map((theme) => {
-          const isSelected = portfolio.themeSlug === theme.slug;
-          return (
-            <div
-              key={theme.slug}
-              className={`rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-all ${
-                isSelected
-                  ? 'border-indigo-500 bg-indigo-950/25 ring-1 ring-indigo-500'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-              }`}
+      {/* Template Grid */}
+      {filteredThemes.length === 0 ? (
+        <EmptyState
+          icon={Palette}
+          title="No matching templates"
+          description="Try clearing your search or selecting another category."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSearchQuery('');
+                setActiveCategory('All');
+              }}
             >
-              <div className="space-y-3">
-                <TemplateThumbnail theme={theme} />
+              Clear filters
+            </Button>
+          }
+        />
+      ) : (
+        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filteredThemes.map((theme) => {
+            const isSelected = portfolio.themeSlug === theme.slug;
+            return (
+              <div
+                key={theme.slug}
+                className={`group rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-all ${
+                  isSelected
+                    ? 'border-indigo-500 bg-indigo-950/25 ring-1 ring-indigo-500/80'
+                    : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                }`}
+              >
+                <div className="space-y-3.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewDevice('desktop');
+                      setPreviewTheme(theme);
+                    }}
+                    className="block w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-indigo-500"
+                    aria-label={`Preview ${theme.name}`}
+                  >
+                    <TemplateThumbnail theme={theme} />
+                  </button>
 
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
                       <h2 className="text-base font-semibold text-white">{theme.name}</h2>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                        {theme.category || 'General'}
-                      </span>
+                      {isSelected ? (
+                        <Badge variant="accent">
+                          <Check className="h-3 w-3" /> Active
+                        </Badge>
+                      ) : (
+                        <Badge>{theme.category || 'General'}</Badge>
+                      )}
                     </div>
-                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">{theme.description}</p>
+                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">{theme.description}</p>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      {Object.values(theme.defaultColors || {}).map((hex, i) => (
+                        <span
+                          key={i}
+                          className="h-3.5 w-3.5 rounded-full border border-white/20"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                      ))}
+                    </div>
                   </div>
-                  {isSelected && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-full shrink-0">
-                      <Check className="h-3.5 w-3.5" /> Active
-                    </span>
-                  )}
+                </div>
+
+                <div className="flex items-center gap-2 pt-3 border-t border-slate-800/80">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setPreviewDevice('desktop');
+                      setPreviewTheme(theme);
+                    }}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Preview
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="flex-1"
+                    disabled={saving || isSelected}
+                    onClick={() => selectTheme(theme)}
+                  >
+                    {isSelected ? 'Selected' : 'Use template'}
+                  </Button>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewDevice('desktop');
-                    setPreviewTheme(theme);
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-200 transition-colors"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  Preview
-                </button>
-                <button
-                  type="button"
-                  disabled={saving || isSelected}
-                  onClick={() => selectTheme(theme)}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                    isSelected
-                      ? 'bg-slate-800 text-slate-400 cursor-default'
-                      : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                  }`}
-                >
-                  {isSelected ? 'Currently Selected' : 'Use this template'}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-white">Colors & Typography</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {['primary', 'background', 'surface', 'text', 'accent'].map((colorKey) => (
-            <div key={colorKey}>
-              <label className="block text-xs font-medium text-slate-300 capitalize mb-1.5">
-                {colorKey}
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={portfolio.themeSettings?.colors?.[colorKey] || '#000000'}
-                  onChange={(e) => updateColor(colorKey, e.target.value)}
-                  className="h-9 w-12 rounded border border-slate-700 bg-slate-950 cursor-pointer"
-                />
-                <span className="text-xs font-mono text-slate-400">
-                  {portfolio.themeSettings?.colors?.[colorKey]}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Heading Font</label>
-            <select
-              value={portfolio.themeSettings?.typography?.headingFont || 'Inter'}
-              onChange={(e) => updateTypography('headingFont', e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              {FONT_OPTIONS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Body Font</label>
-            <select
-              value={portfolio.themeSettings?.typography?.bodyFont || 'Inter'}
-              onChange={(e) => updateTypography('bodyFont', e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              {FONT_OPTIONS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-white">Section Order & Visibility</h2>
-        <div className="space-y-2">
-          {(portfolio.themeSettings?.sectionOrder || []).map((sec, idx) => (
-            <div
-              key={sec}
-              className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-4 py-3"
-            >
-              <label className="inline-flex items-center gap-3 text-sm font-medium text-white capitalize">
-                <input
-                  type="checkbox"
-                  checked={portfolio.themeSettings?.sectionVisibility?.[sec] !== false}
-                  onChange={() => toggleSection(sec)}
-                  className="rounded border-slate-700"
-                />
-                {sec}
-              </label>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => moveSection(idx, -1)}
-                  className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800"
-                  aria-label={`Move ${sec} up`}
-                >
-                  <ArrowUp className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveSection(idx, 1)}
-                  className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800"
-                  aria-label={`Move ${sec} down`}
-                >
-                  <ArrowDown className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={saveCustomizations}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
-          >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save theme settings
-          </button>
-        </div>
-      </section>
-
-      {previewTheme && userContent && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col">
-          <div className="h-16 border-b border-slate-800 bg-slate-950 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <h2 className="font-semibold text-white truncate">{previewTheme.name} Preview</h2>
-              <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                {previewTheme.category}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice('desktop')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium ${
-                    previewDevice === 'desktop' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Monitor className="h-3.5 w-3.5" /> Desktop
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice('mobile')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium ${
-                    previewDevice === 'mobile' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Smartphone className="h-3.5 w-3.5" /> Mobile
-                </button>
-              </div>
-
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => selectTheme(previewTheme)}
-                className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white"
-              >
-                Use this template
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewTheme(null)}
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
-                aria-label="Close preview"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
-            <div
-              className={`transition-all duration-300 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl h-fit ${
-                previewDevice === 'mobile' ? 'w-[375px]' : 'w-full max-w-5xl'
-              }`}
-            >
-              <PortfolioRenderer
-                profile={userContent.profile}
-                portfolio={previewPortfolioConfig}
-                education={userContent.education}
-                experience={userContent.experience}
-                skills={userContent.skills}
-                projects={userContent.projects}
-                disableReveal
-              />
-            </div>
-          </div>
-        </div>
+            );
+          })}
+        </section>
       )}
+
+      <ThemeCustomizerPanel
+        portfolio={portfolio}
+        activeTheme={activeTheme}
+        saving={saving}
+        onColorChange={updateColor}
+        onTypographyChange={updateTypography}
+        onToggleSection={toggleSection}
+        onMoveSection={moveSection}
+        onResetDefaults={resetToThemeDefaults}
+        onSave={saveCustomizations}
+      />
+
+      <ThemePreviewModal
+        theme={previewTheme}
+        portfolioConfig={previewPortfolioConfig}
+        userContent={userContent}
+        device={previewDevice}
+        onDeviceChange={setPreviewDevice}
+        onUseTemplate={selectTheme}
+        onClose={() => setPreviewTheme(null)}
+        saving={saving}
+        isSelected={previewTheme?.slug === portfolio.themeSlug}
+      />
     </div>
   );
 }
