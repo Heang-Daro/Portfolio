@@ -4,7 +4,8 @@ export const BUILT_IN_THEMES = [
   {
     slug: 'minimal',
     name: 'Minimal',
-    description: 'Clean, distraction-free typography with generous whitespace.',
+    category: 'Anyone',
+    description: 'Clean typography and generous whitespace for a distraction-free portfolio.',
     defaultColors: {
       primary: '#18181b',
       background: '#fafafa',
@@ -21,6 +22,7 @@ export const BUILT_IN_THEMES = [
   {
     slug: 'modern',
     name: 'Modern',
+    category: 'Professional',
     description: 'Sleek dark-slate aesthetic with crisp cards and indigo highlights.',
     defaultColors: {
       primary: '#6366f1',
@@ -38,6 +40,7 @@ export const BUILT_IN_THEMES = [
   {
     slug: 'creative',
     name: 'Creative',
+    category: 'Designer',
     description: 'Expressive editorial palette tailored for designers and storytellers.',
     defaultColors: {
       primary: '#ec4899',
@@ -54,8 +57,9 @@ export const BUILT_IN_THEMES = [
   },
   {
     slug: 'developer',
-    name: 'Developer',
-    description: 'Terminal-inspired layout with monospace headings and emerald accents.',
+    name: 'Developer Terminal',
+    category: 'Developer',
+    description: 'Command-line inspired layout with monospace headings and emerald/cyan accents.',
     defaultColors: {
       primary: '#10b981',
       background: '#020617',
@@ -69,11 +73,29 @@ export const BUILT_IN_THEMES = [
     },
     isActive: true,
   },
+  {
+    slug: 'bento-grid',
+    name: 'Bento Grid',
+    category: 'Developer & Designer',
+    description: 'Asymmetric bento cards of varying sizes spotlighting skills and featured projects.',
+    defaultColors: {
+      primary: '#10b981',
+      background: '#030712',
+      surface: '#111827',
+      text: '#f9fafb',
+      accent: '#06b6d4',
+    },
+    defaultTypography: {
+      headingFont: 'Plus Jakarta Sans',
+      bodyFont: 'Inter',
+    },
+    isActive: true,
+  },
 ];
 
 export async function ensureDefaultThemes() {
   for (const theme of BUILT_IN_THEMES) {
-    await Theme.updateOne({ slug: theme.slug }, { $setOnInsert: theme }, { upsert: true });
+    await Theme.updateOne({ slug: theme.slug }, { $set: theme }, { upsert: true });
   }
 }
 

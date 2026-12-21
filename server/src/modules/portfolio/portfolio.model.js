@@ -23,7 +23,7 @@ const portfolioSchema = new mongoose.Schema(
     },
     themeSlug: {
       type: String,
-      enum: ['minimal', 'modern', 'creative', 'developer'],
+      enum: ['minimal', 'modern', 'creative', 'developer', 'bento-grid'],
       default: 'modern',
     },
     themeSettings: {

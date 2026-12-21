@@ -36,7 +36,9 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'modern',
       'creative',
       'developer',
+      'bento-grid',
     ]);
+    expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 
     // Add a skill first
     await request(app)

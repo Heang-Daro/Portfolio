@@ -32,9 +32,9 @@ const SOCIAL_META = [
   { key: 'behance', label: 'Behance', icon: Globe },
 ];
 
-function RevealOnScroll({ children, className = '' }) {
+function RevealOnScroll({ children, className = '', disabled = false }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
+  const [visible, setVisible] = useState(disabled || typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
     if (visible || !ref.current) return;
@@ -50,6 +50,10 @@ function RevealOnScroll({ children, className = '' }) {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [visible]);
+
+  if (disabled) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <div
@@ -72,6 +76,7 @@ export function PortfolioRenderer({
   projects = [],
   contactSection = null,
   onProjectClick = null,
+  disableReveal = false,
 }) {
   const themeSlug = portfolio?.themeSlug || 'modern';
   const colors = portfolio?.themeSettings?.colors || {
@@ -102,8 +107,10 @@ export function PortfolioRenderer({
     contact: true,
   };
 
+  const isMinimal = themeSlug === 'minimal';
   const isDeveloper = themeSlug === 'developer';
   const isCreative = themeSlug === 'creative';
+  const isBento = themeSlug === 'bento-grid';
 
   const containerStyle = {
     backgroundColor: colors.background,
@@ -153,15 +160,19 @@ export function PortfolioRenderer({
         .toUpperCase();
 
       return (
-        <section id="about" key="about" className="relative pt-12 pb-14 border-b" style={{ borderColor: `${colors.text}18` }}>
-          <div
-            className="pointer-events-none absolute -top-12 -left-16 h-64 w-64 rounded-full blur-3xl opacity-20 animate-float-slow"
-            style={{ backgroundColor: colors.primary }}
-          />
-          <div
-            className="pointer-events-none absolute top-10 right-0 h-52 w-52 rounded-full blur-3xl opacity-15 animate-float-slow"
-            style={{ backgroundColor: colors.accent, animationDelay: '2s' }}
-          />
+        <section id="about" key="about" className={`relative ${isMinimal ? 'pt-14 pb-12' : 'pt-12 pb-14'} border-b`} style={{ borderColor: `${colors.text}18` }}>
+          {!isMinimal && (
+            <>
+              <div
+                className="pointer-events-none absolute -top-12 -left-16 h-64 w-64 rounded-full blur-3xl opacity-20 animate-float-slow"
+                style={{ backgroundColor: colors.primary }}
+              />
+              <div
+                className="pointer-events-none absolute top-10 right-0 h-52 w-52 rounded-full blur-3xl opacity-15 animate-float-slow"
+                style={{ backgroundColor: colors.accent, animationDelay: '2s' }}
+              />
+            </>
+          )}
 
           <div className="relative flex flex-col md:flex-row items-start md:items-center gap-7 animate-fade-in-up">
             <div
@@ -297,12 +308,12 @@ export function PortfolioRenderer({
 
     if (key === 'experience' && experience.length > 0) {
       return (
-        <RevealOnScroll key="experience">
+        <RevealOnScroll key="experience" disabled={disableReveal}>
           <section id="experience" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
             <div className="flex items-center gap-2.5 mb-7">
               <Briefcase className="h-5 w-5" style={{ color: colors.primary }} />
               <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-                Experience
+                {isDeveloper ? '$ cat experience.log' : 'Experience'}
               </h2>
             </div>
             <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-current/15">
@@ -339,12 +350,12 @@ export function PortfolioRenderer({
 
     if (key === 'education' && education.length > 0) {
       return (
-        <RevealOnScroll key="education">
+        <RevealOnScroll key="education" disabled={disableReveal}>
           <section id="education" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
             <div className="flex items-center gap-2.5 mb-7">
               <GraduationCap className="h-5 w-5" style={{ color: colors.primary }} />
               <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-                Education
+                {isDeveloper ? '$ cat education.log' : 'Education'}
               </h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -373,52 +384,79 @@ export function PortfolioRenderer({
 
     if (key === 'skills' && skills.length > 0) {
       return (
-        <RevealOnScroll key="skills">
+        <RevealOnScroll key="skills" disabled={disableReveal}>
           <section id="skills" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
             <div className="flex items-center gap-2.5 mb-7">
               <Code2 className="h-5 w-5" style={{ color: colors.primary }} />
               <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-                Skills & Expertise
+                {isDeveloper ? '$ ls ./skills' : 'Skills & Expertise'}
               </h2>
             </div>
-            <div className="space-y-6">
-              {Object.entries(groupedSkills).map(([category, catSkills]) => (
-                <div key={category}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider opacity-65 mb-3">{category}</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {catSkills.map((skill) => {
-                      const level = PROFICIENCY_LEVELS[skill.proficiencyLevel] || 2;
-                      return (
-                        <div
+            {isBento ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {Object.entries(groupedSkills).map(([category, catSkills], idx) => (
+                  <div
+                    key={category}
+                    className={`p-5 rounded-2xl border space-y-3 ${idx === 0 ? 'md:col-span-2' : 'md:col-span-1'}`}
+                    style={surfaceStyle}
+                  >
+                    <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: colors.accent }}>
+                      {category}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {catSkills.map((skill) => (
+                        <span
                           key={skill._id}
-                          className="p-4 rounded-xl border flex items-center justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
-                          style={surfaceStyle}
+                          className="text-xs px-3 py-1.5 rounded-lg border font-medium"
+                          style={{ borderColor: `${colors.primary}33`, backgroundColor: `${colors.primary}14` }}
                         >
-                          <div>
-                            <p className="font-medium text-sm">{skill.name}</p>
-                            <p className="text-xs opacity-70 mt-0.5">
-                              {skill.proficiencyLevel}
-                              {skill.yearsOfExperience ? ` · ${skill.yearsOfExperience}y` : ''}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1" aria-label={skill.proficiencyLevel}>
-                            {[1, 2, 3, 4].map((dot) => (
-                              <span
-                                key={dot}
-                                className="h-2 w-2 rounded-full transition-transform duration-200"
-                                style={{
-                                  backgroundColor: dot <= level ? colors.accent : `${colors.text}22`,
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
+                          {skill.name} · <span className="opacity-75">{skill.proficiencyLevel}</span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {Object.entries(groupedSkills).map(([category, catSkills]) => (
+                  <div key={category}>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider opacity-65 mb-3">{category}</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {catSkills.map((skill) => {
+                        const level = PROFICIENCY_LEVELS[skill.proficiencyLevel] || 2;
+                        return (
+                          <div
+                            key={skill._id}
+                            className="p-4 rounded-xl border flex items-center justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
+                            style={surfaceStyle}
+                          >
+                            <div>
+                              <p className="font-medium text-sm">{skill.name}</p>
+                              <p className="text-xs opacity-70 mt-0.5">
+                                {skill.proficiencyLevel}
+                                {skill.yearsOfExperience ? ` · ${skill.yearsOfExperience}y` : ''}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1" aria-label={skill.proficiencyLevel}>
+                              {[1, 2, 3, 4].map((dot) => (
+                                <span
+                                  key={dot}
+                                  className="h-2 w-2 rounded-full transition-transform duration-200"
+                                  style={{
+                                    backgroundColor: dot <= level ? colors.accent : `${colors.text}22`,
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </RevealOnScroll>
       );
@@ -426,19 +464,21 @@ export function PortfolioRenderer({
 
     if (key === 'projects' && projects.length > 0) {
       return (
-        <RevealOnScroll key="projects">
+        <RevealOnScroll key="projects" disabled={disableReveal}>
           <section id="projects" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
             <div className="flex items-center gap-2.5 mb-7">
               <Sparkles className="h-5 w-5" style={{ color: colors.primary }} />
               <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-                Featured Projects
+                {isDeveloper ? '$ ls -la ./projects' : 'Featured Projects'}
               </h2>
             </div>
-            <div className={`grid grid-cols-1 ${isCreative ? 'md:grid-cols-2 gap-6' : 'md:grid-cols-2 gap-5'}`}>
-              {projects.map((proj) => (
+            <div className={`grid grid-cols-1 ${isBento ? 'md:grid-cols-3 gap-5' : isCreative ? 'md:grid-cols-2 gap-6' : 'md:grid-cols-2 gap-5'}`}>
+              {projects.map((proj, idx) => (
                 <article
                   key={proj._id}
-                  className="group rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+                  className={`group rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${
+                    isBento && (proj.isFeatured || idx === 0) ? 'md:col-span-2' : ''
+                  }`}
                   style={surfaceStyle}
                 >
                   <div>
@@ -571,7 +611,7 @@ export function PortfolioRenderer({
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-6 py-4">
+      <div className={`${isMinimal ? 'max-w-3xl' : 'max-w-5xl'} mx-auto px-6 py-4`}>
         {sectionOrder.map((sectionKey) => renderSection(sectionKey))}
       </div>
 

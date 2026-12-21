@@ -24,7 +24,7 @@ export const updatePortfolioSchema = z.object({
 });
 
 export const updatePortfolioThemeSchema = z.object({
-  themeSlug: z.enum(['minimal', 'modern', 'creative', 'developer']).optional(),
+  themeSlug: z.enum(['minimal', 'modern', 'creative', 'developer', 'bento-grid']).optional(),
   applyThemeDefaults: z.boolean().optional().default(false),
   colors: z
     .object({

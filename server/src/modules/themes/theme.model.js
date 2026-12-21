@@ -6,13 +6,19 @@ const themeSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      enum: ['minimal', 'modern', 'creative', 'developer'],
+      enum: ['minimal', 'modern', 'creative', 'developer', 'bento-grid'],
       index: true,
     },
     name: {
       type: String,
       required: true,
       trim: true,
+    },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+      default: 'Anyone',
     },
     description: {
       type: String,
