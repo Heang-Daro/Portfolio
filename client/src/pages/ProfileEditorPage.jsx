@@ -5,6 +5,7 @@ import { profileService } from '../services/profileService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { Button, Card, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ProfileEditorPage() {
   const [loading, setLoading] = useState(true);
@@ -126,22 +127,18 @@ export function ProfileEditorPage() {
   }
 
   if (loading) {
-    return (
-      <div className="py-16 flex justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-      </div>
-    );
+    return <LoadingState label="Loading your profile..." />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Profile Settings</h1>
-        <p className="text-sm text-slate-400">Manage your public identity, bio, and contact visibility.</p>
-      </div>
+      <PageHeader
+        title="Profile Settings"
+        description="Manage your public identity, bio, social links, and contact visibility."
+      />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+        <Card className="space-y-5">
           <h2 className="text-lg font-semibold text-white">Basic Information</h2>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-2">
             {photoPreviewUrl ? (
@@ -169,13 +166,13 @@ export function ProfileEditorPage() {
                   />
                 </label>
                 {photoPreviewUrl && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setValue('profilePhotoUrl', '', { shouldDirty: true })}
-                    className="px-3 py-2 rounded-lg border border-slate-700 hover:border-rose-500/60 text-xs text-slate-300 hover:text-rose-300"
                   >
                     Remove
-                  </button>
+                  </Button>
                 )}
               </div>
               <p className="text-xs text-slate-400">PNG, JPG, WebP, or GIF up to 2 MB.</p>
@@ -183,125 +180,90 @@ export function ProfileEditorPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
-              <input
-                {...register('fullName', { required: true })}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Username</label>
-              <input
-                {...register('username', { required: true })}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Professional Title</label>
-              <input
-                {...register('professionalTitle')}
-                placeholder="e.g. Full-Stack Engineer"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Location</label>
-              <input
-                {...register('location')}
-                placeholder="e.g. Austin, TX"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Profile Photo URL (optional)</label>
-              <input
-                {...register('profilePhotoUrl')}
-                placeholder="https://... (or use Upload Image above)"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Website</label>
-              <input
-                {...register('website')}
-                placeholder="https://..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
+            <FormField label="Full Name" required>
+              <input {...register('fullName', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="Username" required>
+              <input {...register('username', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="Professional Title">
+              <input {...register('professionalTitle')} placeholder="e.g. Full-Stack Engineer" className="ph-input" />
+            </FormField>
+            <FormField label="Location">
+              <input {...register('location')} placeholder="e.g. Austin, TX" className="ph-input" />
+            </FormField>
+            <FormField label="Profile Photo URL (optional)">
+              <input {...register('profilePhotoUrl')} placeholder="https://... (or upload above)" className="ph-input" />
+            </FormField>
+            <FormField label="Website">
+              <input {...register('website')} placeholder="https://..." className="ph-input" />
+            </FormField>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Biography</label>
+          <FormField label="Biography">
             <textarea
               rows={4}
               {...register('bio')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="ph-input"
               placeholder="Tell visitors about your background and focus..."
             />
-          </div>
-        </section>
+          </FormField>
+        </Card>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+        <Card className="space-y-4">
           <h2 className="text-lg font-semibold text-white">Contact & Privacy</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Public Email</label>
-              <input
-                type="email"
-                {...register('publicEmail')}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-              <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300">
-                <input type="checkbox" {...register('emailVisible')} className="rounded border-slate-700" />
+              <FormField label="Public Email">
+                <input type="email" {...register('publicEmail')} className="ph-input" />
+              </FormField>
+              <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                <input type="checkbox" {...register('emailVisible')} className="rounded border-slate-700 accent-indigo-500" />
                 Display email on public portfolio
               </label>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Phone</label>
-              <input
-                {...register('phone')}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-              <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300">
-                <input type="checkbox" {...register('phoneVisible')} className="rounded border-slate-700" />
+              <FormField label="Phone">
+                <input {...register('phone')} className="ph-input" />
+              </FormField>
+              <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                <input type="checkbox" {...register('phoneVisible')} className="rounded border-slate-700 accent-indigo-500" />
                 Display phone on public portfolio
               </label>
             </div>
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-slate-200 pt-2">
-            <input type="checkbox" {...register('isPublic')} className="rounded border-slate-700" />
+          <label className="inline-flex items-center gap-2 text-sm text-slate-200 pt-2 cursor-pointer">
+            <input type="checkbox" {...register('isPublic')} className="rounded border-slate-700 accent-indigo-500" />
             Make profile discoverable when portfolio is published
           </label>
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+        <Card className="space-y-4">
           <h2 className="text-lg font-semibold text-white">Social Links</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {['github', 'linkedin', 'twitter', 'dribbble', 'behance', 'youtube'].map((network) => (
-              <div key={network}>
-                <label className="block text-sm font-medium text-slate-300 mb-1 capitalize">{network}</label>
+              <FormField key={network} label={network.charAt(0).toUpperCase() + network.slice(1)}>
                 <input
                   {...register(`socialLinks.${network}`)}
                   placeholder={`https://${network}.com/...`}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="ph-input"
                 />
-              </div>
+              </FormField>
             ))}
           </div>
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+        <Card className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-white">Languages</h2>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => append({ name: '', proficiency: 'Professional' })}
-              className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
             >
               <Plus className="h-4 w-4" />
               Add language
-            </button>
+            </Button>
           </div>
           {fields.length === 0 ? (
             <p className="text-sm text-slate-400">No languages added yet.</p>
@@ -312,12 +274,9 @@ export function ProfileEditorPage() {
                   <input
                     {...register(`languages.${index}.name`)}
                     placeholder="Language (e.g. English)"
-                    className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                    className="ph-input flex-1"
                   />
-                  <select
-                    {...register(`languages.${index}.proficiency`)}
-                    className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                  >
+                  <select {...register(`languages.${index}.proficiency`)} className="ph-input sm:w-44">
                     <option value="Native">Native</option>
                     <option value="Fluent">Fluent</option>
                     <option value="Professional">Professional</option>
@@ -327,7 +286,7 @@ export function ProfileEditorPage() {
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="p-2 text-rose-400 hover:text-rose-300"
+                    className="p-2 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-slate-800"
                     aria-label="Remove language"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -336,17 +295,13 @@ export function ProfileEditorPage() {
               ))}
             </div>
           )}
-        </section>
+        </Card>
 
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-sm font-medium text-white"
-          >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <Button type="submit" size="lg" loading={isSubmitting}>
+            <Save className="h-4 w-4" />
             Save profile
-          </button>
+          </Button>
         </div>
       </form>
     </div>

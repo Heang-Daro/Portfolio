@@ -4,6 +4,7 @@ import { ExternalLink, FolderKanban, Globe, Loader2, Pencil, Plus, Sparkles, Sta
 import { projectsService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { Badge, Button, Card, EmptyState, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ProjectsManagerPage() {
   const [items, setItems] = useState([]);
@@ -151,170 +152,132 @@ export function ProjectsManagerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Projects</h1>
-        <p className="text-sm text-slate-400">Showcase your personal and professional work.</p>
-      </div>
+      <PageHeader
+        title="Projects"
+        description="Showcase your personal and professional work with auto-fetched link previews."
+      />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-white">
-          {editingId ? 'Edit Project' : 'Add Project'}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Project Title *</label>
-            <input
-              {...register('title', { required: true })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Visibility</label>
-            <select
-              {...register('visibility')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              <option value="public">Public</option>
-              <option value="unlisted">Unlisted</option>
-              <option value="private">Private</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">GitHub URL</label>
-            <input
-              {...register('githubUrl')}
-              placeholder="https://github.com/..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Live Demo URL</label>
-            <div className="flex gap-2">
-              <input
-                {...register('liveDemoUrl')}
-                onBlur={(e) => {
-                  if (e.target.value && !thumbnailUrlValue) {
-                    handleFetchPreview(e.target.value);
-                  }
-                }}
-                placeholder="https://..."
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-              <button
-                type="button"
-                disabled={fetchingPreview}
-                onClick={() => handleFetchPreview()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 hover:border-indigo-500 text-xs font-medium text-indigo-300 shrink-0"
-                title="Fetch thumbnail & metadata from URL"
-              >
-                {fetchingPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                Preview
-              </button>
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Thumbnail URL (auto-filled from Preview)</label>
-            <input
-              {...register('thumbnailUrl')}
-              placeholder="https://..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Technologies (comma-separated)</label>
-            <input
-              {...register('technologiesText')}
-              placeholder="React, Node.js, MongoDB"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Description *</label>
-          <textarea
-            rows={3}
-            {...register('description', { required: true })}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-        </div>
-
-        {(linkPreview || thumbnailUrlValue) && (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col sm:flex-row gap-4 items-start">
-            {thumbnailUrlValue && (
-              <img
-                src={thumbnailUrlValue}
-                alt="Project thumbnail preview"
-                className="w-full sm:w-40 h-24 object-cover rounded-lg border border-slate-800 shrink-0"
-              />
-            )}
-            <div className="text-xs space-y-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-indigo-400 font-medium">
-                <Globe className="h-3.5 w-3.5" />
-                <span>{linkPreview?.siteName || 'URL Preview'}</span>
+      <Card>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <h2 className="text-lg font-semibold text-white">
+            {editingId ? 'Edit Project' : 'Add Project'}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField label="Project Title" required>
+              <input {...register('title', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="Visibility">
+              <select {...register('visibility')} className="ph-input">
+                <option value="public">Public</option>
+                <option value="unlisted">Unlisted</option>
+                <option value="private">Private</option>
+              </select>
+            </FormField>
+            <FormField label="GitHub URL">
+              <input {...register('githubUrl')} placeholder="https://github.com/..." className="ph-input" />
+            </FormField>
+            <FormField label="Live Demo URL">
+              <div className="flex gap-2">
+                <input
+                  {...register('liveDemoUrl')}
+                  onBlur={(e) => {
+                    if (e.target.value && !thumbnailUrlValue) {
+                      handleFetchPreview(e.target.value);
+                    }
+                  }}
+                  placeholder="https://..."
+                  className="ph-input flex-1"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={fetchingPreview}
+                  onClick={() => handleFetchPreview()}
+                  title="Fetch thumbnail & metadata from URL"
+                >
+                  {fetchingPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  Preview
+                </Button>
               </div>
-              {linkPreview?.title && <p className="text-sm font-semibold text-white truncate">{linkPreview.title}</p>}
-              {linkPreview?.description && <p className="text-slate-400 line-clamp-2">{linkPreview.description}</p>}
-            </div>
+            </FormField>
+            <FormField label="Thumbnail URL (auto-filled from Preview)">
+              <input {...register('thumbnailUrl')} placeholder="https://..." className="ph-input" />
+            </FormField>
+            <FormField label="Technologies (comma-separated)">
+              <input {...register('technologiesText')} placeholder="React, Node.js, MongoDB" className="ph-input" />
+            </FormField>
           </div>
-        )}
 
-        <label className="inline-flex items-center gap-2 text-sm text-slate-300">
-          <input type="checkbox" {...register('isFeatured')} className="rounded border-slate-700" />
-          Feature this project on portfolio
-        </label>
+          <FormField label="Description" required>
+            <textarea rows={3} {...register('description', { required: true })} className="ph-input" />
+          </FormField>
 
-        <div className="flex items-center gap-3 justify-end">
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-2 rounded-lg border border-slate-700 text-sm text-slate-300 hover:text-white"
-            >
-              Cancel
-            </button>
+          {(linkPreview || thumbnailUrlValue) && (
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col sm:flex-row gap-4 items-start">
+              {thumbnailUrlValue && (
+                <img
+                  src={thumbnailUrlValue}
+                  alt="Project thumbnail preview"
+                  className="w-full sm:w-40 aspect-video object-cover rounded-lg border border-slate-800 shrink-0"
+                />
+              )}
+              <div className="text-xs space-y-1 min-w-0">
+                <div className="flex items-center gap-1.5 text-indigo-400 font-medium">
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>{linkPreview?.siteName || 'URL Preview'}</span>
+                </div>
+                {linkPreview?.title && <p className="text-sm font-semibold text-white truncate">{linkPreview.title}</p>}
+                {linkPreview?.description && <p className="text-slate-400 line-clamp-2">{linkPreview.description}</p>}
+              </div>
+            </div>
           )}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
-          >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            {editingId ? 'Save project' : 'Create project'}
-          </button>
-        </div>
-      </form>
+
+          <label className="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+            <input type="checkbox" {...register('isFeatured')} className="rounded border-slate-700 accent-indigo-500" />
+            Feature this project on portfolio
+          </label>
+
+          <div className="flex items-center gap-3 justify-end">
+            {editingId && (
+              <Button variant="secondary" onClick={resetForm}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" loading={isSubmitting}>
+              <Plus className="h-4 w-4" />
+              {editingId ? 'Save project' : 'Create project'}
+            </Button>
+          </div>
+        </form>
+      </Card>
 
       {loading ? (
-        <div className="py-12 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-        </div>
+        <LoadingState label="Loading projects..." />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-slate-400">
-          <FolderKanban className="h-8 w-8 mx-auto mb-2 text-slate-500" />
-          <p className="text-sm">No projects created yet.</p>
-        </div>
+        <EmptyState
+          icon={FolderKanban}
+          title="No projects created yet"
+          description="Add your first project above to highlight your work."
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {items.map((proj) => (
-            <div key={proj._id} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 flex flex-col justify-between gap-4">
+            <Card key={proj._id} padding="p-5" className="flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-white">{proj.title}</h3>
                     {proj.isFeatured && <Star className="h-4 w-4 text-amber-400 fill-amber-400" />}
                   </div>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 capitalize">
-                    {proj.visibility}
-                  </span>
+                  <Badge className="capitalize">{proj.visibility}</Badge>
                 </div>
                 <p className="text-sm text-slate-300 mt-2 line-clamp-3">{proj.description}</p>
                 {proj.technologies?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {proj.technologies.map((tech) => (
-                      <span key={tech} className="text-xs px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">
+                      <Badge key={tech} variant="accent">
                         {tech}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 )}
@@ -352,7 +315,7 @@ export function ProjectsManagerPage() {
                   </button>
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
