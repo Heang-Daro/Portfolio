@@ -22,7 +22,7 @@ export function PublicPortfolioPage() {
   const username = (rawUsername || '').replace(/^@/, '');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [sent, setSent] = useState(false);
   const { addToast } = useToastStore();
 
@@ -38,7 +38,7 @@ export function PublicPortfolioPage() {
 
   useEffect(() => {
     setLoading(true);
-    setNotFound(false);
+    setErrorMessage('');
     engagementService
       .getPublicPortfolio(username)
       .then((res) => {
@@ -46,7 +46,11 @@ export function PublicPortfolioPage() {
         document.title =
           res.portfolio?.seo?.title || `${res.profile.fullName} (@${res.profile.username}) — PortfolioHub`;
       })
-      .catch(() => setNotFound(true))
+      .catch((err) => {
+        setErrorMessage(
+          getApiErrorMessage(err, 'This portfolio does not exist or is currently set to draft.'),
+        );
+      })
       .finally(() => setLoading(false));
   }, [username]);
 
@@ -69,12 +73,12 @@ export function PublicPortfolioPage() {
     );
   }
 
-  if (notFound || !data) {
+  if (errorMessage || !data) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-200 px-4 text-center">
         <h1 className="text-3xl font-bold text-white">Portfolio not found</h1>
         <p className="mt-2 text-sm text-slate-400">
-          This portfolio does not exist or is currently set to draft.
+          {errorMessage || 'This portfolio does not exist or is currently set to draft.'}
         </p>
       </div>
     );
