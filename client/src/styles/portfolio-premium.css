@@ -1,25 +1,68 @@
-/* PortfolioHub Premium visual layer.
-   This layer intentionally refines shared presentation without flattening
-   the distinct visual identity of each built-in portfolio theme. */
+/* PortfolioHub Design System & Premium Visual Layer */
 :root {
-  --ph-ink: #101828;
+  --ph-ink: #0f172a;
   --ph-ivory: #f7f5f0;
   --ph-gold: #c6a56b;
-  --ph-muted: #98a2b3;
-  --ph-border: rgba(148, 163, 184, 0.18);
-  --ph-radius-card: 18px;
-  --ph-shadow-card: 0 18px 50px rgba(2, 6, 23, 0.18);
+  --ph-bg: #020617;
+  --ph-surface: #0f172a;
+  --ph-surface-elevated: #1e293b;
+  --ph-border: rgba(148, 163, 184, 0.16);
+  --ph-border-strong: rgba(148, 163, 184, 0.3);
+  --ph-text: #f8fafc;
+  --ph-muted: #94a3b8;
+  --ph-accent: #6366f1;
+  --ph-accent-hover: #4f46e5;
+  --ph-radius-sm: 8px;
+  --ph-radius-md: 12px;
+  --ph-radius-lg: 16px;
+  --ph-radius-xl: 20px;
+  --ph-shadow-card: 0 18px 50px rgba(2, 6, 23, 0.22);
+  --ph-shadow-soft: 0 8px 24px rgba(2, 6, 23, 0.16);
+}
+
+.ph-input {
+  width: 100%;
+  border-radius: var(--ph-radius-sm);
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  background-color: rgba(2, 6, 23, 0.85);
+  padding: 0.575rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #f8fafc;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.ph-input::placeholder {
+  color: #64748b;
+}
+
+.ph-input:focus {
+  outline: none;
+  border-color: var(--ph-accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.ph-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ph-card {
+  border-radius: var(--ph-radius-lg);
+  border: 1px solid var(--ph-border);
+  background-color: rgba(15, 23, 42, 0.65);
+  box-shadow: var(--ph-shadow-soft);
 }
 
 .ph-template-preview {
   isolation: isolate;
-  background-image: linear-gradient(135deg, rgba(255,255,255,.025), transparent 55%);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent 55%);
 }
 
 .ph-template-preview__overlay {
-  background: linear-gradient(180deg, transparent, rgba(2, 6, 23, .78));
+  background: linear-gradient(180deg, transparent, rgba(2, 6, 23, 0.82));
   opacity: 0;
-  transition: opacity .25s ease;
+  transition: opacity 0.25s ease;
 }
 
 .group:hover .ph-template-preview__overlay,
@@ -29,6 +72,7 @@
 
 .ph-portfolio-premium {
   min-width: 0;
+  overflow-x: hidden;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -41,11 +85,11 @@
 
 .ph-portfolio-premium :where(a, button) {
   transition:
-    color .2s ease,
-    background-color .2s ease,
-    border-color .2s ease,
-    box-shadow .2s ease,
-    transform .2s ease;
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .ph-portfolio-premium :where(a, button):focus-visible {
@@ -54,32 +98,32 @@
 }
 
 .ph-portfolio-premium :where(article) {
-  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
 .ph-portfolio-premium :where(article:hover) {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--ph-shadow-card);
 }
 
 .ph-portfolio-premium :where(section) {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .ph-portfolio-premium :where(p) {
   text-wrap: pretty;
 }
 
-.ph-portfolio-premium[data-theme="neo-brutalism"] :where(article) {
+.ph-portfolio-premium[data-theme='neo-brutalism'] :where(article) {
   border-radius: 2px !important;
-  box-shadow: 5px 5px 0 currentColor;
+  box-shadow: 6px 6px 0 #000000;
 }
 
-.ph-portfolio-premium[data-theme="blueprint"] :where(article, section) {
+.ph-portfolio-premium[data-theme='blueprint'] :where(article, section) {
   border-style: dashed;
 }
 
-.ph-portfolio-premium[data-theme="developer"] {
+.ph-portfolio-premium[data-theme='developer'] {
   font-variant-ligatures: none;
 }
 
