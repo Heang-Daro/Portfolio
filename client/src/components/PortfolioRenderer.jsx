@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GlassLayout } from './layouts/GlassLayout.jsx';
 import {
   Briefcase,
   Code2,
@@ -91,6 +92,14 @@ export function PortfolioRenderer({
     headingFont: 'Plus Jakarta Sans',
     bodyFont: 'Inter',
   };
+  const sectionOrder = portfolio?.themeSettings?.sectionOrder || [
+    'about',
+    'experience',
+    'education',
+    'skills',
+    'projects',
+    'contact',
+  ];
   const visibility = portfolio?.themeSettings?.sectionVisibility || {
     about: true,
     experience: true,
@@ -119,6 +128,7 @@ export function PortfolioRenderer({
     disableReveal,
     colors,
     typography,
+    sectionOrder,
     activeSocials,
     showAbout,
     showExp,
@@ -132,6 +142,7 @@ export function PortfolioRenderer({
   if (themeSlug === 'developer') return <DeveloperTerminalLayout {...shared} />;
   if (themeSlug === 'bento-grid') return <BentoGridLayout {...shared} />;
   if (themeSlug === 'creative') return <CreativeGalleryLayout {...shared} />;
+  if (themeSlug === 'glass') return <GlassLayout {...shared} />;
   return <ModernSidebarLayout {...shared} />;
 }
 

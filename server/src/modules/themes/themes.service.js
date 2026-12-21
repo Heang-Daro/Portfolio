@@ -91,6 +91,24 @@ export const BUILT_IN_THEMES = [
     },
     isActive: true,
   },
+  {
+    slug: 'glass',
+    name: 'Glassmorphism',
+    category: 'UI Designer',
+    description: 'Frosted translucent cards floating over soft ambient gradients.',
+    defaultColors: {
+      primary: '#8b5cf6',
+      background: '#090d1a',
+      surface: '#1e293b',
+      text: '#f8fafc',
+      accent: '#22d3ee',
+    },
+    defaultTypography: {
+      headingFont: 'Plus Jakarta Sans',
+      bodyFont: 'Inter',
+    },
+    isActive: true,
+  },
 ];
 
 export async function ensureDefaultThemes() {

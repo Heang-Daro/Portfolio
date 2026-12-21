@@ -37,6 +37,7 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'creative',
       'developer',
       'bento-grid',
+      'glass',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 
