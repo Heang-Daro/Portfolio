@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Award, BookOpen, Calendar, FileText, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react';
 import { educationService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -110,20 +110,20 @@ export function EducationManagerPage() {
             {editingId ? 'Edit Education' : 'Add Education'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Institution" required>
+            <FormField label="Institution" icon={GraduationCap} required>
               <input {...register('institution', { required: true })} className="ph-input" placeholder="University of California" />
             </FormField>
-            <FormField label="Degree" required>
+            <FormField label="Degree" icon={Award} required>
               <input {...register('degree', { required: true })} className="ph-input" placeholder="B.S. Computer Science" />
             </FormField>
-            <FormField label="Field of Study">
+            <FormField label="Field of Study" icon={BookOpen}>
               <input {...register('fieldOfStudy')} className="ph-input" placeholder="Software Engineering" />
             </FormField>
             <div className="grid grid-cols-2 gap-3">
-              <FormField label="Start Date" required>
+              <FormField label="Start Date" icon={Calendar} required>
                 <input type="date" {...register('startDate', { required: true })} className="ph-input" />
               </FormField>
-              <FormField label="End Date">
+              <FormField label="End Date" icon={Calendar}>
                 <input type="date" disabled={isCurrent} {...register('endDate')} className="ph-input" />
               </FormField>
             </div>
@@ -134,7 +134,7 @@ export function EducationManagerPage() {
             I currently study here
           </label>
 
-          <FormField label="Description">
+          <FormField label="Description" icon={FileText}>
             <textarea rows={3} {...register('description')} className="ph-input" />
           </FormField>
 

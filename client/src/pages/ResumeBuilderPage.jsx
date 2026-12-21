@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Download, FileText, Plus, Trash2 } from 'lucide-react';
+import { AlignLeft, Download, FileText, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
 import { resumeService } from '../services/resumeService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -76,14 +76,14 @@ export function ResumeBuilderPage() {
       <Card>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField label="Resume Title" required>
+            <FormField label="Resume Title" icon={FileText} required>
               <input
                 {...register('title', { required: true })}
                 placeholder="e.g. Senior Backend Engineer CV"
                 className="ph-input"
               />
             </FormField>
-            <FormField label="Template">
+            <FormField label="Template" icon={LayoutTemplate}>
               <select {...register('template')} className="ph-input">
                 <option value="classic">Classic</option>
                 <option value="modern">Modern</option>
@@ -92,7 +92,7 @@ export function ResumeBuilderPage() {
               </select>
             </FormField>
           </div>
-          <FormField label="Professional Summary (optional override)">
+          <FormField label="Professional Summary (optional override)" icon={AlignLeft}>
             <textarea
               rows={3}
               {...register('summary')}

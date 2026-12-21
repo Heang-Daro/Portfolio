@@ -1,6 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
-import { Loader2, Plus, Trash2, Save, Upload, User } from 'lucide-react';
+import {
+  AtSign,
+  Briefcase,
+  FileText,
+  Globe,
+  Image,
+  Languages,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+  User,
+} from 'lucide-react';
 import { profileService } from '../services/profileService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -189,27 +205,27 @@ export function ProfileEditorPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Full Name" required>
+            <FormField label="Full Name" icon={User} required>
               <input {...register('fullName', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="Username" required>
+            <FormField label="Username" icon={AtSign} required>
               <input {...register('username', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="Professional Title">
+            <FormField label="Professional Title" icon={Briefcase}>
               <input {...register('professionalTitle')} placeholder="e.g. Full-Stack Engineer" className="ph-input" />
             </FormField>
-            <FormField label="Location">
+            <FormField label="Location" icon={MapPin}>
               <input {...register('location')} placeholder="e.g. Austin, TX" className="ph-input" />
             </FormField>
-            <FormField label="Profile Photo URL (optional)">
+            <FormField label="Profile Photo URL (optional)" icon={Image}>
               <input {...register('profilePhotoUrl')} placeholder="https://... (or upload above)" className="ph-input" />
             </FormField>
-            <FormField label="Website">
+            <FormField label="Website" icon={Globe}>
               <input {...register('website')} placeholder="https://..." className="ph-input" />
             </FormField>
           </div>
 
-          <FormField label="Biography">
+          <FormField label="Biography" icon={FileText}>
             <textarea
               rows={4}
               {...register('bio')}
@@ -223,7 +239,7 @@ export function ProfileEditorPage() {
           <h2 className="text-lg font-semibold text-white">Contact & Privacy</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <FormField label="Public Email">
+              <FormField label="Public Email" icon={Mail}>
                 <input type="email" {...register('publicEmail')} className="ph-input" />
               </FormField>
               <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
@@ -232,7 +248,7 @@ export function ProfileEditorPage() {
               </label>
             </div>
             <div>
-              <FormField label="Phone">
+              <FormField label="Phone" icon={Phone}>
                 <input {...register('phone')} className="ph-input" />
               </FormField>
               <label className="mt-2 inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
@@ -283,7 +299,10 @@ export function ProfileEditorPage() {
 
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">Languages</h2>
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
+              <Languages className="h-5 w-5 text-slate-300 shrink-0" />
+              <span>Languages</span>
+            </h2>
             <Button
               variant="secondary"
               size="sm"

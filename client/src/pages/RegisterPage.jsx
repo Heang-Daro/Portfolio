@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { AtSign, Loader2, Lock, Mail, User } from 'lucide-react';
 import { authService } from '../services/authService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -52,8 +52,9 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           <div>
-            <label htmlFor="reg-name" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Full Name
+            <label htmlFor="reg-name" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <User className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Full Name</span>
             </label>
             <input
               id="reg-name"
@@ -66,8 +67,9 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="reg-username" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Public Username
+            <label htmlFor="reg-username" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <AtSign className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Public Username</span>
             </label>
             <div className="flex items-center rounded-lg border border-slate-700 bg-slate-950 focus-within:border-indigo-500">
               <span className="pl-3.5 text-sm text-slate-400">/@</span>
@@ -83,8 +85,9 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Email
+            <label htmlFor="reg-email" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <Mail className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Email</span>
             </label>
             <input
               id="reg-email"
@@ -98,8 +101,9 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Password
+            <label htmlFor="reg-password" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <Lock className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Password</span>
             </label>
             <input
               id="reg-password"

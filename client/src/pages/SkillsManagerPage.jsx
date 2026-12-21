@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Plus, Trash2, Wrench } from 'lucide-react';
+import { BarChart3, Clock, Folder, Plus, Trash2, Wrench } from 'lucide-react';
 import { skillsService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -65,13 +65,13 @@ export function SkillsManagerPage() {
       <Card>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <FormField label="Skill Name" required>
+            <FormField label="Skill Name" icon={Wrench} required>
               <input {...register('name', { required: true })} placeholder="TypeScript, Figma, Python..." className="ph-input" />
             </FormField>
-            <FormField label="Category">
+            <FormField label="Category" icon={Folder}>
               <input {...register('category')} placeholder="Frontend, Design..." className="ph-input" />
             </FormField>
-            <FormField label="Proficiency">
+            <FormField label="Proficiency" icon={BarChart3}>
               <select {...register('proficiencyLevel')} className="ph-input">
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -79,7 +79,7 @@ export function SkillsManagerPage() {
                 <option value="Expert">Expert</option>
               </select>
             </FormField>
-            <FormField label="Years">
+            <FormField label="Years" icon={Clock}>
               <input type="number" min="0" max="60" {...register('yearsOfExperience', { valueAsNumber: true })} className="ph-input" />
             </FormField>
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ExternalLink, FolderKanban, Globe, Loader2, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react';
+import { Code2, ExternalLink, Eye, FileText, FolderKanban, Globe, Image, Loader2, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react';
+import { GitHubIcon } from '../components/icons/SocialIcons.jsx';
 import { projectsService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -163,20 +164,20 @@ export function ProjectsManagerPage() {
             {editingId ? 'Edit Project' : 'Add Project'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Project Title" required>
+            <FormField label="Project Title" icon={FolderKanban} required>
               <input {...register('title', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="Visibility">
+            <FormField label="Visibility" icon={Eye}>
               <select {...register('visibility')} className="ph-input">
                 <option value="public">Public</option>
                 <option value="unlisted">Unlisted</option>
                 <option value="private">Private</option>
               </select>
             </FormField>
-            <FormField label="GitHub URL">
+            <FormField label="GitHub URL" icon={GitHubIcon}>
               <input {...register('githubUrl')} placeholder="https://github.com/..." className="ph-input" />
             </FormField>
-            <FormField label="Live Demo URL">
+            <FormField label="Live Demo URL" icon={Globe}>
               <div className="flex gap-2">
                 <input
                   {...register('liveDemoUrl')}
@@ -200,15 +201,15 @@ export function ProjectsManagerPage() {
                 </Button>
               </div>
             </FormField>
-            <FormField label="Thumbnail URL (auto-filled from Preview)">
+            <FormField label="Thumbnail URL (auto-filled from Preview)" icon={Image}>
               <input {...register('thumbnailUrl')} placeholder="https://..." className="ph-input" />
             </FormField>
-            <FormField label="Technologies (comma-separated)">
+            <FormField label="Technologies (comma-separated)" icon={Code2}>
               <input {...register('technologiesText')} placeholder="React, Node.js, MongoDB" className="ph-input" />
             </FormField>
           </div>
 
-          <FormField label="Description" required>
+          <FormField label="Description" icon={FileText} required>
             <textarea rows={3} {...register('description', { required: true })} className="ph-input" />
           </FormField>
 

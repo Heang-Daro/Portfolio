@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Briefcase, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Briefcase, Building2, Calendar, Clock, FileText, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { experienceService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -113,13 +113,13 @@ export function ExperienceManagerPage() {
             {editingId ? 'Edit Experience' : 'Add Experience'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Company" required>
+            <FormField label="Company" icon={Building2} required>
               <input {...register('company', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="Position" required>
+            <FormField label="Position" icon={Briefcase} required>
               <input {...register('position', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="Employment Type">
+            <FormField label="Employment Type" icon={Clock}>
               <select {...register('employmentType')} className="ph-input">
                 <option value="Full-time">Full-time</option>
                 <option value="Part-time">Part-time</option>
@@ -129,13 +129,13 @@ export function ExperienceManagerPage() {
                 <option value="Other">Other</option>
               </select>
             </FormField>
-            <FormField label="Location">
+            <FormField label="Location" icon={MapPin}>
               <input {...register('location')} className="ph-input" />
             </FormField>
-            <FormField label="Start Date" required>
+            <FormField label="Start Date" icon={Calendar} required>
               <input type="date" {...register('startDate', { required: true })} className="ph-input" />
             </FormField>
-            <FormField label="End Date">
+            <FormField label="End Date" icon={Calendar}>
               <input type="date" disabled={isCurrent} {...register('endDate')} className="ph-input" />
             </FormField>
           </div>
@@ -145,7 +145,7 @@ export function ExperienceManagerPage() {
             I currently work here
           </label>
 
-          <FormField label="Description">
+          <FormField label="Description" icon={FileText}>
             <textarea rows={3} {...register('description')} className="ph-input" />
           </FormField>
 

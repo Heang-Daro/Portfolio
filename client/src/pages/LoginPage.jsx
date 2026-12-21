@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Lock, Mail } from 'lucide-react';
 import { authService } from '../services/authService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -48,8 +48,9 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Email
+            <label htmlFor="login-email" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <Mail className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Email</span>
             </label>
             <input
               id="login-email"
@@ -64,8 +65,9 @@ export function LoginPage() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="login-password" className="block text-sm font-medium text-slate-200">
-                Password
+              <label htmlFor="login-password" className="flex items-center gap-2 text-sm font-medium text-slate-200">
+                <Lock className="h-4 w-4 text-slate-400 shrink-0" />
+                <span>Password</span>
               </label>
               <Link to="/forgot-password" className="text-xs text-indigo-400 hover:text-indigo-300">
                 Forgot password?

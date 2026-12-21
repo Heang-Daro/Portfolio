@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Globe, Lock, Monitor, Save, Smartphone, Tablet } from 'lucide-react';
+import { ExternalLink, FileText, Globe, Lock, Monitor, Save, Smartphone, Tablet, Type } from 'lucide-react';
 import { profileService } from '../services/profileService.js';
 import { portfolioService } from '../services/portfolioService.js';
 import {
@@ -121,8 +121,9 @@ export function PortfolioPreviewPage() {
       <Card padding="p-5">
         <form onSubmit={handleSaveSeo} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
           <div className="space-y-1.5">
-            <label htmlFor="seo-title" className="block text-xs font-medium text-slate-300">
-              SEO Page Title
+            <label htmlFor="seo-title" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+              <Type className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span>SEO Page Title</span>
             </label>
             <input
               id="seo-title"
@@ -133,8 +134,9 @@ export function PortfolioPreviewPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="seo-desc" className="block text-xs font-medium text-slate-300">
-              SEO Meta Description
+            <label htmlFor="seo-desc" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+              <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span>SEO Meta Description</span>
             </label>
             <input
               id="seo-desc"

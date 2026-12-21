@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { KeyRound, Lock } from 'lucide-react';
 import { authService } from '../services/authService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -41,8 +42,9 @@ export function ResetPasswordPage() {
         <h1 className="text-2xl font-bold text-white">Choose a new password</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="rp-token" className="block text-sm font-medium text-slate-200 mb-1.5">
-              Reset Token
+            <label htmlFor="rp-token" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <KeyRound className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>Reset Token</span>
             </label>
             <input
               id="rp-token"
@@ -53,8 +55,9 @@ export function ResetPasswordPage() {
             {errors.token && <p className="mt-1 text-xs text-rose-400">{errors.token.message}</p>}
           </div>
           <div>
-            <label htmlFor="rp-pass" className="block text-sm font-medium text-slate-200 mb-1.5">
-              New Password
+            <label htmlFor="rp-pass" className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1.5">
+              <Lock className="h-4 w-4 text-slate-400 shrink-0" />
+              <span>New Password</span>
             </label>
             <input
               id="rp-pass"

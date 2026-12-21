@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Mail, MessageSquare, Send, Tag, User } from 'lucide-react';
 import { engagementService } from '../services/engagementService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -98,38 +98,50 @@ export function PublicPortfolioPage() {
           <input type="text" tabIndex={-1} autoComplete="off" className="hidden" {...register('website')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <input
-                {...register('senderName')}
-                placeholder="Your Name"
-                className="w-full rounded-lg border border-current/20 bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
-              />
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50" />
+                <input
+                  {...register('senderName')}
+                  placeholder="Your Name"
+                  className="w-full rounded-lg border border-current/20 bg-transparent pl-9 pr-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
               {errors.senderName && <p className="mt-1 text-xs text-rose-400">{errors.senderName.message}</p>}
             </div>
             <div>
-              <input
-                type="email"
-                {...register('senderEmail')}
-                placeholder="Your Email"
-                className="w-full rounded-lg border border-current/20 bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50" />
+                <input
+                  type="email"
+                  {...register('senderEmail')}
+                  placeholder="Your Email"
+                  className="w-full rounded-lg border border-current/20 bg-transparent pl-9 pr-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
               {errors.senderEmail && <p className="mt-1 text-xs text-rose-400">{errors.senderEmail.message}</p>}
             </div>
           </div>
           <div>
-            <input
-              {...register('subject')}
-              placeholder="Subject"
-              className="w-full rounded-lg border border-current/20 bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
-            />
+            <div className="relative">
+              <Tag className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50" />
+              <input
+                {...register('subject')}
+                placeholder="Subject"
+                className="w-full rounded-lg border border-current/20 bg-transparent pl-9 pr-3.5 py-2.5 text-sm focus:outline-none"
+              />
+            </div>
             {errors.subject && <p className="mt-1 text-xs text-rose-400">{errors.subject.message}</p>}
           </div>
           <div>
-            <textarea
-              rows={4}
-              {...register('message')}
-              placeholder="Your message..."
-              className="w-full rounded-lg border border-current/20 bg-transparent px-3.5 py-2.5 text-sm focus:outline-none"
-            />
+            <div className="relative">
+              <MessageSquare className="pointer-events-none absolute left-3 top-3 h-4 w-4 opacity-50" />
+              <textarea
+                rows={4}
+                {...register('message')}
+                placeholder="Your message..."
+                className="w-full rounded-lg border border-current/20 bg-transparent pl-9 pr-3.5 py-2.5 text-sm focus:outline-none"
+              />
+            </div>
             {errors.message && <p className="mt-1 text-xs text-rose-400">{errors.message.message}</p>}
           </div>
           <button
