@@ -113,16 +113,27 @@ export function DesktopOsLayout({
                   </div>
                   <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                     {projects.map((proj) => (
-                      <div key={proj._id} className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-2">
-                        {proj.thumbnailUrl && <img src={proj.thumbnailUrl} alt={proj.title} className="w-full h-32 object-cover rounded-lg" />}
-                        <h3 className="font-bold text-base">{proj.title}</h3>
-                        <p className="text-xs opacity-80">{proj.description}</p>
-                        {proj.liveDemoUrl && (
-                          <a href={proj.liveDemoUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} className="inline-block text-xs font-semibold" style={{ color: colors.accent }}>
-                            Open App ↗
-                          </a>
+                      <article key={proj._id} className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-2.5 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          {proj.thumbnailUrl && <img src={proj.thumbnailUrl} alt={proj.title} className="w-full aspect-video object-cover rounded-lg" />}
+                          <h3 className="font-bold text-base">{proj.title}</h3>
+                          <p className="text-xs opacity-80">{proj.description}</p>
+                        </div>
+                        {(proj.liveDemoUrl || proj.githubUrl) && (
+                          <div className="flex gap-3 pt-1 text-xs font-semibold">
+                            {proj.liveDemoUrl && (
+                              <a href={proj.liveDemoUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} style={{ color: colors.accent }}>
+                                Open App ↗
+                              </a>
+                            )}
+                            {proj.githubUrl && (
+                              <a href={proj.githubUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} className="opacity-75 hover:opacity-100">
+                                Source
+                              </a>
+                            )}
+                          </div>
                         )}
-                      </div>
+                      </article>
                     ))}
                   </div>
                 </section>

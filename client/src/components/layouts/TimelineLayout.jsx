@@ -1,4 +1,4 @@
-import { Briefcase, Code2, ExternalLink, GraduationCap, MapPin } from 'lucide-react';
+import { Briefcase, Code2, ExternalLink, Github, GraduationCap, Mail, MapPin } from 'lucide-react';
 
 export function TimelineLayout({
   profile,
@@ -59,6 +59,12 @@ export function TimelineLayout({
                   <MapPin className="h-3.5 w-3.5" style={{ color: colors.primary }} />
                   {profile.location}
                 </span>
+              )}
+              {profile?.emailVisible && profile?.publicEmail && (
+                <a href={`mailto:${profile.publicEmail}`} className="inline-flex items-center gap-1 underline underline-offset-4">
+                  <Mail className="h-3.5 w-3.5" style={{ color: colors.primary }} />
+                  {profile.publicEmail}
+                </a>
               )}
               {activeSocials.map((s) => (
                 <a
@@ -165,27 +171,47 @@ export function TimelineLayout({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {projects.map((proj) => (
-              <div
+              <article
                 key={proj._id}
-                className="p-5 rounded-xl border space-y-2"
+                className="p-5 rounded-xl border space-y-2.5 flex flex-col justify-between"
                 style={{ backgroundColor: colors.surface, borderColor: `${colors.text}1f` }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-base">{proj.title}</h3>
-                  {proj.liveDemoUrl && (
-                    <a
-                      href={proj.liveDemoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => onProjectClick?.(proj._id)}
-                      style={{ color: colors.primary }}
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-bold text-base">{proj.title}</h3>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {proj.githubUrl && (
+                        <a
+                          href={proj.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => onProjectClick?.(proj._id)}
+                          className="opacity-75 hover:opacity-100"
+                          aria-label="Source code"
+                        >
+                          <Github className="h-4 w-4" />
+                        </a>
+                      )}
+                      {proj.liveDemoUrl && (
+                        <a
+                          href={proj.liveDemoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => onProjectClick?.(proj._id)}
+                          style={{ color: colors.primary }}
+                          aria-label="Live demo"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm opacity-80">{proj.description}</p>
                 </div>
-                <p className="text-sm opacity-80">{proj.description}</p>
-              </div>
+                {proj.technologies?.length > 0 && (
+                  <p className="text-xs opacity-65 pt-1">{proj.technologies.join(' · ')}</p>
+                )}
+              </article>
             ))}
           </div>
         </section>

@@ -37,11 +37,20 @@ export function SidebarLayout({
               >
                 <div>
                   {proj.thumbnailUrl && (
-                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full h-36 object-cover" />
+                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full aspect-video object-cover" />
                   )}
                   <div className="p-5 space-y-2">
                     <h3 className="font-bold text-base">{proj.title}</h3>
                     <p className="text-sm opacity-80">{proj.description}</p>
+                    {proj.technologies?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {proj.technologies.map((tech) => (
+                          <span key={tech} className="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {(proj.githubUrl || proj.liveDemoUrl) && (
