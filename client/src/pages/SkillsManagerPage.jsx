@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Loader2, Plus, Trash2, Wrench } from 'lucide-react';
+import { Plus, Trash2, Wrench } from 'lucide-react';
 import { skillsService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { Button, Card, EmptyState, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function SkillsManagerPage() {
   const [items, setItems] = useState([]);
@@ -56,80 +57,53 @@ export function SkillsManagerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Skills</h1>
-        <p className="text-sm text-slate-400">Organize your technical and professional capabilities.</p>
-      </div>
+      <PageHeader
+        title="Skills"
+        description="Organize your technical and professional capabilities."
+      />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Skill Name *</label>
-            <input
-              {...register('name', { required: true })}
-              placeholder="TypeScript, Figma, Python..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
+      <Card>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <FormField label="Skill Name" required>
+              <input {...register('name', { required: true })} placeholder="TypeScript, Figma, Python..." className="ph-input" />
+            </FormField>
+            <FormField label="Category">
+              <input {...register('category')} placeholder="Frontend, Design..." className="ph-input" />
+            </FormField>
+            <FormField label="Proficiency">
+              <select {...register('proficiencyLevel')} className="ph-input">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+              </select>
+            </FormField>
+            <FormField label="Years">
+              <input type="number" min="0" max="60" {...register('yearsOfExperience', { valueAsNumber: true })} className="ph-input" />
+            </FormField>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Category</label>
-            <input
-              {...register('category')}
-              placeholder="Frontend, Design..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
+          <div className="flex justify-end">
+            <Button type="submit" loading={isSubmitting}>
+              <Plus className="h-4 w-4" />
+              Add skill
+            </Button>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Proficiency</label>
-            <select
-              {...register('proficiencyLevel')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              <option value="Beginner">Beginner</option>
-              <option value="Intermediate">Intermediate</option>
-              <option value="Advanced">Advanced</option>
-              <option value="Expert">Expert</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Years</label>
-            <input
-              type="number"
-              min="0"
-              max="60"
-              {...register('yearsOfExperience', { valueAsNumber: true })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-        </div>
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
-          >
-            <Plus className="h-4 w-4" />
-            Add skill
-          </button>
-        </div>
-      </form>
+        </form>
+      </Card>
 
       {loading ? (
-        <div className="py-12 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-        </div>
+        <LoadingState label="Loading skills..." />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-slate-400">
-          <Wrench className="h-8 w-8 mx-auto mb-2 text-slate-500" />
-          <p className="text-sm">No skills added yet.</p>
-        </div>
+        <EmptyState
+          icon={Wrench}
+          title="No skills added yet"
+          description="Add your programming languages, tools, frameworks, or soft skills above."
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map((skill) => (
-            <div
-              key={skill._id}
-              className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 flex items-center justify-between gap-3"
-            >
+            <Card key={skill._id} padding="p-4" className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-medium text-white">{skill.name}</p>
                 <p className="text-xs text-slate-400">
@@ -144,7 +118,7 @@ export function SkillsManagerPage() {
               >
                 <Trash2 className="h-4 w-4" />
               </button>
-            </div>
+            </Card>
           ))}
         </div>
       )}

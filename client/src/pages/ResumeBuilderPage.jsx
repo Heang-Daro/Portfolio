@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Download, FileText, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { resumeService } from '../services/resumeService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { Badge, Button, Card, EmptyState, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ResumeBuilderPage() {
   const [resumes, setResumes] = useState([]);
@@ -67,93 +68,75 @@ export function ResumeBuilderPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Resume Builder</h1>
-        <p className="text-sm text-slate-400">
-          Create multiple tailored resumes from your portfolio data and export them as PDFs.
-        </p>
-      </div>
+      <PageHeader
+        title="Resume Builder"
+        description="Create multiple tailored resumes from your portfolio data and export them as PDFs."
+      />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Resume Title *</label>
-            <input
-              {...register('title', { required: true })}
-              placeholder="e.g. Senior Backend Engineer CV"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+      <Card>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField label="Resume Title" required>
+              <input
+                {...register('title', { required: true })}
+                placeholder="e.g. Senior Backend Engineer CV"
+                className="ph-input"
+              />
+            </FormField>
+            <FormField label="Template">
+              <select {...register('template')} className="ph-input">
+                <option value="classic">Classic</option>
+                <option value="modern">Modern</option>
+                <option value="minimal">Minimal</option>
+                <option value="executive">Executive</option>
+              </select>
+            </FormField>
+          </div>
+          <FormField label="Professional Summary (optional override)">
+            <textarea
+              rows={3}
+              {...register('summary')}
+              placeholder="Leave blank to use your profile bio..."
+              className="ph-input"
             />
+          </FormField>
+          <div className="flex justify-end">
+            <Button type="submit" loading={isSubmitting}>
+              <Plus className="h-4 w-4" />
+              Create resume
+            </Button>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Template</label>
-            <select
-              {...register('template')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              <option value="classic">Classic</option>
-              <option value="modern">Modern</option>
-              <option value="minimal">Minimal</option>
-              <option value="executive">Executive</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Professional Summary (optional override)</label>
-          <textarea
-            rows={3}
-            {...register('summary')}
-            placeholder="Leave blank to use your profile bio..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-        </div>
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
-          >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            Create resume
-          </button>
-        </div>
-      </form>
+        </form>
+      </Card>
 
       {loading ? (
-        <div className="py-12 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-        </div>
+        <LoadingState label="Loading resumes..." />
       ) : resumes.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-slate-400">
-          <FileText className="h-8 w-8 mx-auto mb-2 text-slate-500" />
-          <p className="text-sm">No resumes created yet.</p>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="No resumes created yet"
+          description="Create a resume above to generate a downloadable PDF from your experience, education, skills, and projects."
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {resumes.map((resume) => (
-            <div key={resume._id} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 flex flex-col justify-between gap-4">
+            <Card key={resume._id} padding="p-5" className="flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-semibold text-white">{resume.title}</h3>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 capitalize">
-                    {resume.template}
-                  </span>
+                  <Badge className="capitalize">{resume.template}</Badge>
                 </div>
                 {resume.summary && <p className="text-sm text-slate-400 mt-2 line-clamp-2">{resume.summary}</p>}
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                <button
-                  type="button"
-                  disabled={exportingId === resume._id}
+                <Button
+                  size="sm"
+                  loading={exportingId === resume._id}
                   onClick={() => handleExport(resume)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
                 >
-                  {exportingId === resume._id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Download className="h-3.5 w-3.5" />
-                  )}
+                  <Download className="h-3.5 w-3.5" />
                   Download PDF
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => handleDelete(resume._id)}
@@ -163,7 +146,7 @@ export function ResumeBuilderPage() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

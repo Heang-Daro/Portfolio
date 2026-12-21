@@ -3,9 +3,11 @@ import {
   Code2,
   ExternalLink,
   Github,
+  Globe,
   GraduationCap,
   Mail,
   MapPin,
+  Phone,
   Sparkles,
 } from 'lucide-react';
 
@@ -111,6 +113,23 @@ export function GlassLayout({
                 {profile.publicEmail}
               </a>
             )}
+            {profile?.phoneVisible && profile?.phone && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/5">
+                <Phone className="h-3.5 w-3.5" style={{ color: colors.accent }} />
+                {profile.phone}
+              </span>
+            )}
+            {profile?.website && (
+              <a
+                href={profile.website}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 transition-colors"
+              >
+                <Globe className="h-3.5 w-3.5" style={{ color: colors.primary }} />
+                Website
+              </a>
+            )}
             {activeSocials.map((s) => {
               const Icon = s.icon;
               return (
@@ -150,7 +169,7 @@ export function GlassLayout({
               >
                 <div>
                   {proj.thumbnailUrl && (
-                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full h-44 object-cover" />
+                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full aspect-video object-cover" />
                   )}
                   <div className="p-6 space-y-2">
                     <h3 className="text-lg font-bold">{proj.title}</h3>

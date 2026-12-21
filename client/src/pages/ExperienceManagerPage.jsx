@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Briefcase, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Briefcase, Pencil, Plus, Trash2 } from 'lucide-react';
 import { experienceService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { Button, Card, EmptyState, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ExperienceManagerPage() {
   const [items, setItems] = useState([]);
@@ -101,121 +102,79 @@ export function ExperienceManagerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Work Experience</h1>
-        <p className="text-sm text-slate-400">Highlight your roles, companies, and key accomplishments.</p>
-      </div>
+      <PageHeader
+        title="Work Experience"
+        description="Highlight your roles, companies, and key accomplishments."
+      />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-white">
-          {editingId ? 'Edit Experience' : 'Add Experience'}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Company *</label>
-            <input
-              {...register('company', { required: true })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
+      <Card>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <h2 className="text-lg font-semibold text-white">
+            {editingId ? 'Edit Experience' : 'Add Experience'}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField label="Company" required>
+              <input {...register('company', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="Position" required>
+              <input {...register('position', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="Employment Type">
+              <select {...register('employmentType')} className="ph-input">
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Internship">Internship</option>
+                <option value="Other">Other</option>
+              </select>
+            </FormField>
+            <FormField label="Location">
+              <input {...register('location')} className="ph-input" />
+            </FormField>
+            <FormField label="Start Date" required>
+              <input type="date" {...register('startDate', { required: true })} className="ph-input" />
+            </FormField>
+            <FormField label="End Date">
+              <input type="date" disabled={isCurrent} {...register('endDate')} className="ph-input" />
+            </FormField>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Position *</label>
-            <input
-              {...register('position', { required: true })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Employment Type</label>
-            <select
-              {...register('employmentType')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              <option value="Full-time">Full-time</option>
-              <option value="Part-time">Part-time</option>
-              <option value="Contract">Contract</option>
-              <option value="Freelance">Freelance</option>
-              <option value="Internship">Internship</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Location</label>
-            <input
-              {...register('location')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Start Date *</label>
-            <input
-              type="date"
-              {...register('startDate', { required: true })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">End Date</label>
-            <input
-              type="date"
-              disabled={isCurrent}
-              {...register('endDate')}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white disabled:opacity-40"
-            />
-          </div>
-        </div>
 
-        <label className="inline-flex items-center gap-2 text-sm text-slate-300">
-          <input type="checkbox" {...register('isCurrent')} className="rounded border-slate-700" />
-          I currently work here
-        </label>
+          <label className="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+            <input type="checkbox" {...register('isCurrent')} className="rounded border-slate-700 accent-indigo-500" />
+            I currently work here
+          </label>
 
-        <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Description</label>
-          <textarea
-            rows={3}
-            {...register('description')}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
-        </div>
+          <FormField label="Description">
+            <textarea rows={3} {...register('description')} className="ph-input" />
+          </FormField>
 
-        <div className="flex items-center gap-3 justify-end">
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-2 rounded-lg border border-slate-700 text-sm text-slate-300 hover:text-white"
-            >
-              Cancel
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
-          >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            {editingId ? 'Save changes' : 'Add experience'}
-          </button>
-        </div>
-      </form>
+          <div className="flex items-center gap-3 justify-end">
+            {editingId && (
+              <Button variant="secondary" onClick={resetForm}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" loading={isSubmitting}>
+              <Plus className="h-4 w-4" />
+              {editingId ? 'Save changes' : 'Add experience'}
+            </Button>
+          </div>
+        </form>
+      </Card>
 
       {loading ? (
-        <div className="py-12 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-        </div>
+        <LoadingState label="Loading work experience..." />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-slate-400">
-          <Briefcase className="h-8 w-8 mx-auto mb-2 text-slate-500" />
-          <p className="text-sm">No work experience added yet.</p>
-        </div>
+        <EmptyState
+          icon={Briefcase}
+          title="No work experience added yet"
+          description="Add your roles, internships, or freelance engagements above."
+        />
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <div
-              key={item._id}
-              className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 flex items-start justify-between gap-4"
-            >
+            <Card key={item._id} padding="p-5" className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="font-semibold text-white">{item.position}</h3>
                 <p className="text-sm text-indigo-300">
@@ -227,7 +186,7 @@ export function ExperienceManagerPage() {
                 </p>
                 {item.description && <p className="text-sm text-slate-300 mt-2">{item.description}</p>}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => startEdit(item)}
@@ -245,7 +204,7 @@ export function ExperienceManagerPage() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

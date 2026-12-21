@@ -1,4 +1,5 @@
 import { Shield, Swords, Trophy } from 'lucide-react';
+import { getContrastText } from './layoutUtils.jsx';
 
 const LEVEL_PERCENT = {
   Beginner: 35,
@@ -18,6 +19,7 @@ export function RpgQuestLayout({
   colors,
   typography,
   sectionOrder = ['about', 'experience', 'education', 'skills', 'projects', 'contact'],
+  activeSocials,
   showAbout,
   showExp,
   showEdu,
@@ -26,6 +28,7 @@ export function RpgQuestLayout({
   showContact,
 }) {
   const playerLevel = Math.max(10, skills.length * 3 + projects.length * 4 + experience.length * 5);
+  const badgeText = getContrastText(colors.primary, '#09090b');
 
   return (
     <div
@@ -37,37 +40,60 @@ export function RpgQuestLayout({
       className="min-h-full py-10 px-4 sm:px-8"
     >
       <div className="max-w-5xl mx-auto space-y-8">
-        {showAbout && (
-          <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6 items-stretch">
-            {/* Character Card */}
-            <div
-              className="rounded-2xl border-2 p-6 flex flex-col items-center text-center justify-center gap-3"
-              style={{ backgroundColor: colors.surface, borderColor: colors.primary }}
-            >
-              {profile?.profilePhotoUrl ? (
-                <img src={profile.profilePhotoUrl} alt={profile.fullName} className="h-24 w-24 rounded-full object-cover border-4" style={{ borderColor: colors.primary }} />
-              ) : (
-                <div className="h-24 w-24 rounded-full flex items-center justify-center text-2xl font-black" style={{ backgroundColor: colors.primary, color: '#09090b' }}>
-                  LVL {playerLevel}
+        {sectionOrder.map((key) => {
+          if (key === 'about' && showAbout) {
+            return (
+              <div key="about" className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6 items-stretch">
+                <div
+                  className="rounded-2xl border-2 p-6 flex flex-col items-center text-center justify-center gap-3"
+                  style={{ backgroundColor: colors.surface, borderColor: colors.primary }}
+                >
+                  {profile?.profilePhotoUrl ? (
+                    <img src={profile.profilePhotoUrl} alt={profile.fullName} className="h-24 w-24 rounded-full object-cover border-4" style={{ borderColor: colors.primary }} />
+                  ) : (
+                    <div className="h-24 w-24 rounded-full flex items-center justify-center text-2xl font-black" style={{ backgroundColor: colors.primary, color: badgeText }}>
+                      LVL {playerLevel}
+                    </div>
+                  )}
+                  <h1 className="text-xl font-black" style={{ fontFamily: `${typography.headingFont}, system-ui, sans-serif` }}>
+                    {profile?.fullName || 'Hero'}
+                  </h1>
+                  <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ backgroundColor: `${colors.primary}25`, color: colors.primary }}>
+                    LVL {playerLevel} · {profile?.professionalTitle || 'Adventurer'}
+                  </span>
                 </div>
-              )}
-              <h1 className="text-xl font-black" style={{ fontFamily: `${typography.headingFont}, system-ui, sans-serif` }}>
-                {profile?.fullName || 'Hero'}
-              </h1>
-              <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ backgroundColor: `${colors.primary}25`, color: colors.primary }}>
-                LVL {playerLevel} · {profile?.professionalTitle || 'Adventurer'}
-              </span>
-            </div>
 
-            {/* Bio & Skill XP Bars */}
-            <div className="rounded-2xl border p-6 space-y-4" style={{ backgroundColor: colors.surface, borderColor: `${colors.text}20` }}>
-              {profile?.bio && <p className="text-sm opacity-85 leading-relaxed">{profile.bio}</p>}
-              {showSkills && (
-                <div className="space-y-2.5 pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: colors.accent }}>
-                    <Shield className="h-3.5 w-3.5" /> Skill Stats
-                  </p>
-                  {skills.slice(0, 6).map((skill) => {
+                <div className="rounded-2xl border p-6 flex flex-col justify-between gap-4" style={{ backgroundColor: colors.surface, borderColor: `${colors.text}20` }}>
+                  {profile?.bio && <p className="text-sm opacity-85 leading-relaxed">{profile.bio}</p>}
+                  {activeSocials.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {activeSocials.map((s) => (
+                        <a
+                          key={s.key}
+                          href={profile.socialLinks[s.key]}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-bold px-3 py-1 rounded-full border"
+                          style={{ borderColor: `${colors.accent}55`, color: colors.accent }}
+                        >
+                          {s.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          if (key === 'skills' && showSkills) {
+            return (
+              <section key="skills" className="rounded-2xl border p-6 space-y-3" style={{ backgroundColor: colors.surface, borderColor: `${colors.text}20` }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: colors.accent }}>
+                  <Shield className="h-4 w-4" /> Skill Stats
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {skills.map((skill) => {
                     const pct = LEVEL_PERCENT[skill.proficiencyLevel] || 65;
                     return (
                       <div key={skill._id} className="space-y-1">
@@ -82,12 +108,10 @@ export function RpgQuestLayout({
                     );
                   })}
                 </div>
-              )}
-            </div>
-          </div>
-        )}
+              </section>
+            );
+          }
 
-        {sectionOrder.map((key) => {
           if (key === 'projects' && showProjects) {
             return (
               <section key="projects" className="space-y-4">
@@ -96,15 +120,29 @@ export function RpgQuestLayout({
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {projects.map((proj) => (
-                    <div key={proj._id} className="p-5 rounded-2xl border-2 space-y-2" style={{ backgroundColor: colors.surface, borderColor: `${colors.primary}66` }}>
-                      <h3 className="font-bold text-lg">⚔ {proj.title}</h3>
-                      <p className="text-sm opacity-80">{proj.description}</p>
-                      {proj.liveDemoUrl && (
-                        <a href={proj.liveDemoUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} className="inline-block text-xs font-bold pt-1" style={{ color: colors.accent }}>
-                          Inspect Quest ↗
-                        </a>
+                    <article key={proj._id} className="p-5 rounded-2xl border-2 space-y-3 flex flex-col justify-between" style={{ backgroundColor: colors.surface, borderColor: `${colors.primary}66` }}>
+                      <div className="space-y-2">
+                        {proj.thumbnailUrl && (
+                          <img src={proj.thumbnailUrl} alt={proj.title} className="w-full aspect-video object-cover rounded-xl" />
+                        )}
+                        <h3 className="font-bold text-lg">⚔ {proj.title}</h3>
+                        <p className="text-sm opacity-80">{proj.description}</p>
+                      </div>
+                      {(proj.liveDemoUrl || proj.githubUrl) && (
+                        <div className="flex gap-4 text-xs font-bold pt-1">
+                          {proj.liveDemoUrl && (
+                            <a href={proj.liveDemoUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} style={{ color: colors.accent }}>
+                              Inspect Quest ↗
+                            </a>
+                          )}
+                          {proj.githubUrl && (
+                            <a href={proj.githubUrl} target="_blank" rel="noreferrer" onClick={() => onProjectClick?.(proj._id)} className="opacity-75 hover:opacity-100">
+                              Guild Code
+                            </a>
+                          )}
+                        </div>
                       )}
-                    </div>
+                    </article>
                   ))}
                 </div>
               </section>

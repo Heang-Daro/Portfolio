@@ -1,4 +1,5 @@
 import { ArrowUpRight, Briefcase, Code2, GraduationCap, MapPin } from 'lucide-react';
+import { getContrastText } from './layoutUtils.jsx';
 
 export function NeoBrutalismLayout({
   profile,
@@ -19,8 +20,12 @@ export function NeoBrutalismLayout({
   showProjects,
   showContact,
 }) {
+  const surfaceText = getContrastText(colors.surface, '#000000');
+  const primaryText = getContrastText(colors.primary, '#000000');
+  const accentText = getContrastText(colors.accent, '#000000');
   const brutalCard = {
     backgroundColor: colors.surface,
+    color: surfaceText,
     border: '3px solid #000000',
     boxShadow: '6px 6px 0px #000000',
   };
@@ -42,12 +47,12 @@ export function NeoBrutalismLayout({
               <div>
                 <span
                   className="inline-block px-3 py-1 text-xs font-black uppercase tracking-wider border-2 border-black mb-2"
-                  style={{ backgroundColor: colors.primary, color: '#000000' }}
+                  style={{ backgroundColor: colors.primary, color: primaryText }}
                 >
                   @{profile?.username || 'creator'}
                 </span>
                 <h1
-                  className="text-4xl sm:text-6xl font-black uppercase tracking-tight leading-none"
+                  className="text-3xl sm:text-6xl font-black uppercase tracking-tight leading-none"
                   style={{ fontFamily: `${typography.headingFont}, system-ui, sans-serif` }}
                 >
                   {profile?.fullName || 'Portfolio Owner'}
@@ -71,7 +76,7 @@ export function NeoBrutalismLayout({
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform hover:-translate-y-0.5"
-                  style={{ backgroundColor: colors.accent, color: '#000000', boxShadow: '3px 3px 0px #000000' }}
+                  style={{ backgroundColor: colors.accent, color: accentText, boxShadow: '3px 3px 0px #000000' }}
                 >
                   {s.label} <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
@@ -94,7 +99,7 @@ export function NeoBrutalismLayout({
                 style={{
                   ...brutalCard,
                   backgroundColor: idx % 2 === 0 ? colors.surface : '#ffffff',
-                  color: '#000000',
+                  color: idx % 2 === 0 ? surfaceText : '#000000',
                 }}
               >
                 <div className="space-y-3">
@@ -102,7 +107,7 @@ export function NeoBrutalismLayout({
                     <img
                       src={proj.thumbnailUrl}
                       alt={proj.title}
-                      className="w-full h-40 object-cover border-2 border-black"
+                      className="w-full aspect-video object-cover border-2 border-black"
                     />
                   )}
                   <h3 className="text-xl font-black">{proj.title}</h3>
@@ -113,7 +118,7 @@ export function NeoBrutalismLayout({
                         <span
                           key={tech}
                           className="text-xs font-bold px-2 py-0.5 border-2 border-black"
-                          style={{ backgroundColor: colors.primary }}
+                          style={{ backgroundColor: colors.primary, color: primaryText }}
                         >
                           {tech}
                         </span>
@@ -122,7 +127,7 @@ export function NeoBrutalismLayout({
                   )}
                 </div>
                 {(proj.githubUrl || proj.liveDemoUrl) && (
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     {proj.liveDemoUrl && (
                       <a
                         href={proj.liveDemoUrl}
@@ -130,7 +135,7 @@ export function NeoBrutalismLayout({
                         rel="noreferrer"
                         onClick={() => onProjectClick?.(proj._id)}
                         className="px-3 py-1.5 text-xs font-black uppercase border-2 border-black"
-                        style={{ backgroundColor: colors.accent, boxShadow: '3px 3px 0px #000000' }}
+                        style={{ backgroundColor: colors.accent, color: accentText, boxShadow: '3px 3px 0px #000000' }}
                       >
                         Live Demo ↗
                       </a>

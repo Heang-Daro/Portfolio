@@ -70,10 +70,10 @@ export function MagazineLayout({
               >
                 <div className="md:col-span-5">
                   {proj.thumbnailUrl ? (
-                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full h-56 object-cover" />
+                    <img src={proj.thumbnailUrl} alt={proj.title} className="w-full aspect-video object-cover" />
                   ) : (
                     <div
-                      className="w-full h-56 flex items-center justify-center text-4xl font-black"
+                      className="w-full aspect-video flex items-center justify-center text-4xl font-black"
                       style={{ backgroundColor: colors.primary, color: '#ffffff', fontFamily: headingFont }}
                     >
                       0{idx + 1}

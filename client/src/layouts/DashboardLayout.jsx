@@ -17,6 +17,7 @@ import {
   LogOut,
   Menu,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
 import { authService } from '../services/authService.js';
@@ -58,19 +59,19 @@ export function DashboardLayout() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900/95 border-r border-slate-800 flex flex-col transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 font-semibold text-white">
-            <span className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+          <Link to="/dashboard" className="flex items-center gap-2.5 font-semibold text-white tracking-tight">
+            <span className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-sm shadow-indigo-950">
               <Briefcase className="h-4 w-4 text-white" />
             </span>
             PortfolioHub
@@ -78,14 +79,14 @@ export function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-slate-400 hover:text-white"
+            className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Dashboard navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -95,9 +96,9 @@ export function DashboardLayout() {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-950/60'
                       : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                   }`
                 }
@@ -109,15 +110,15 @@ export function DashboardLayout() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-800">
-          <div className="px-3 py-2 mb-2">
+        <div className="p-3 border-t border-slate-800 space-y-1">
+          <div className="px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800/80 mb-2">
             <p className="text-sm font-medium text-white truncate">{profile?.fullName || 'Creator'}</p>
             <p className="text-xs text-slate-400 truncate">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <LogOut className="h-4 w-4" />
             Sign out
@@ -126,11 +127,11 @@ export function DashboardLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-16 border-b border-slate-800 bg-slate-950/85 backdrop-blur px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="lg:hidden text-slate-300 hover:text-white"
+            className="lg:hidden p-2 -ml-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
@@ -139,15 +140,16 @@ export function DashboardLayout() {
             {profile?.username && (
               <Link
                 to={`/@${profile.username}`}
-                className="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-700 hover:border-indigo-500 text-slate-200 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900/70 hover:border-indigo-500 text-slate-200 transition-colors"
               >
-                /@{profile.username}
+                <span>/@{profile.username}</span>
+                <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
               </Link>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto min-w-0">
           <Outlet />
         </main>
       </div>
