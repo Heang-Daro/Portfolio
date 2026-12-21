@@ -298,13 +298,13 @@ export function ProfileEditorPage() {
           ) : (
             <div className="space-y-3">
               {fields.map((field, index) => (
-                <div key={field.id} className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                <div key={field.id} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_11rem_auto] items-center gap-3">
                   <input
                     {...register(`languages.${index}.name`)}
                     placeholder="Language (e.g. English)"
-                    className="ph-input flex-1"
+                    className="ph-input min-w-0 col-span-2 sm:col-span-1"
                   />
-                  <select {...register(`languages.${index}.proficiency`)} className="ph-input sm:w-44">
+                  <select {...register(`languages.${index}.proficiency`)} className="ph-input">
                     <option value="Native">Native</option>
                     <option value="Fluent">Fluent</option>
                     <option value="Professional">Professional</option>
