@@ -38,6 +38,14 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'developer',
       'bento-grid',
       'glass',
+      'neo-brutalism',
+      'timeline',
+      'sidebar',
+      'magazine',
+      'desktop-os',
+      'rpg-quest',
+      'streaming',
+      'blueprint',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 

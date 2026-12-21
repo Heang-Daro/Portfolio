@@ -1,12 +1,29 @@
 import mongoose from 'mongoose';
 
+const THEME_SLUGS = [
+  'minimal',
+  'modern',
+  'creative',
+  'developer',
+  'bento-grid',
+  'glass',
+  'neo-brutalism',
+  'timeline',
+  'sidebar',
+  'magazine',
+  'desktop-os',
+  'rpg-quest',
+  'streaming',
+  'blueprint',
+];
+
 const themeSchema = new mongoose.Schema(
   {
     slug: {
       type: String,
       required: true,
       unique: true,
-      enum: ['minimal', 'modern', 'creative', 'developer', 'bento-grid', 'glass'],
+      enum: THEME_SLUGS,
       index: true,
     },
     name: {

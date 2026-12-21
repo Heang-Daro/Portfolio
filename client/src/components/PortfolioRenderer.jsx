@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { GlassLayout } from './layouts/GlassLayout.jsx';
+import { NeoBrutalismLayout } from './layouts/NeoBrutalismLayout.jsx';
+import { TimelineLayout } from './layouts/TimelineLayout.jsx';
+import { SidebarLayout } from './layouts/SidebarLayout.jsx';
+import { MagazineLayout } from './layouts/MagazineLayout.jsx';
+import { DesktopOsLayout } from './layouts/DesktopOsLayout.jsx';
+import { RpgQuestLayout } from './layouts/RpgQuestLayout.jsx';
+import { StreamingLayout } from './layouts/StreamingLayout.jsx';
+import { BlueprintLayout } from './layouts/BlueprintLayout.jsx';
 import {
   Briefcase,
   Code2,
@@ -143,6 +151,14 @@ export function PortfolioRenderer({
   if (themeSlug === 'bento-grid') return <BentoGridLayout {...shared} />;
   if (themeSlug === 'creative') return <CreativeGalleryLayout {...shared} />;
   if (themeSlug === 'glass') return <GlassLayout {...shared} />;
+  if (themeSlug === 'neo-brutalism') return <NeoBrutalismLayout {...shared} />;
+  if (themeSlug === 'timeline') return <TimelineLayout {...shared} />;
+  if (themeSlug === 'sidebar') return <SidebarLayout {...shared} />;
+  if (themeSlug === 'magazine') return <MagazineLayout {...shared} />;
+  if (themeSlug === 'desktop-os') return <DesktopOsLayout {...shared} />;
+  if (themeSlug === 'rpg-quest') return <RpgQuestLayout {...shared} />;
+  if (themeSlug === 'streaming') return <StreamingLayout {...shared} />;
+  if (themeSlug === 'blueprint') return <BlueprintLayout {...shared} />;
   return <ModernSidebarLayout {...shared} />;
 }
 
