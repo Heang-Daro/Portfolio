@@ -26,3 +26,8 @@ export const remove = asyncHandler(async (req, res) => {
   await projectsService.deleteProject(req.user.id, req.params.id);
   sendSuccess(res, { message: 'Project deleted' });
 });
+
+export const previewLink = asyncHandler(async (req, res) => {
+  const preview = await projectsService.previewProjectLink(req.body.url);
+  sendSuccess(res, { message: 'Link preview fetched', data: { preview } });
+});

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ExternalLink, FolderKanban, Loader2, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { ExternalLink, FolderKanban, Globe, Loader2, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react';
 import { projectsService } from '../services/portfolioBuilderService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
@@ -9,12 +9,16 @@ export function ProjectsManagerPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
+  const [fetchingPreview, setFetchingPreview] = useState(false);
+  const [linkPreview, setLinkPreview] = useState(null);
   const { addToast } = useToastStore();
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { isSubmitting },
   } = useForm({
     defaultValues: {
@@ -39,6 +43,7 @@ export function ProjectsManagerPage() {
 
   function startEdit(item) {
     setEditingId(item._id);
+    setLinkPreview(null);
     reset({
       title: item.title,
       description: item.description,
@@ -53,6 +58,7 @@ export function ProjectsManagerPage() {
 
   function resetForm() {
     setEditingId(null);
+    setLinkPreview(null);
     reset({
       title: '',
       description: '',
@@ -63,6 +69,41 @@ export function ProjectsManagerPage() {
       isFeatured: false,
       visibility: 'public',
     });
+  }
+
+  const liveDemoUrlValue = watch('liveDemoUrl');
+  const githubUrlValue = watch('githubUrl');
+  const thumbnailUrlValue = watch('thumbnailUrl');
+
+  async function handleFetchPreview(explicitUrl = '') {
+    const targetUrl = (explicitUrl || liveDemoUrlValue || githubUrlValue || '').trim();
+    if (!/^https?:\/\/.+/i.test(targetUrl)) {
+      addToast({ type: 'error', message: 'Enter a valid Live Demo or GitHub URL first' });
+      return;
+    }
+
+    setFetchingPreview(true);
+    try {
+      const preview = await projectsService.previewLink(targetUrl);
+      setLinkPreview(preview);
+      if (preview.imageUrl && !thumbnailUrlValue) {
+        setValue('thumbnailUrl', preview.imageUrl);
+      }
+      if (preview.title && !watch('title')) {
+        setValue('title', preview.title);
+      }
+      if (preview.description && !watch('description')) {
+        setValue('description', preview.description);
+      }
+      addToast({
+        type: preview.imageUrl ? 'success' : 'info',
+        message: preview.imageUrl ? 'Thumbnail & preview fetched from URL' : 'Fetched link info (no og:image found)',
+      });
+    } catch (err) {
+      addToast({ type: 'error', message: getApiErrorMessage(err, 'Could not fetch link preview') });
+    } finally {
+      setFetchingPreview(false);
+    }
   }
 
   async function onSubmit(values) {
@@ -148,14 +189,31 @@ export function ProjectsManagerPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1">Live Demo URL</label>
-            <input
-              {...register('liveDemoUrl')}
-              placeholder="https://..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            />
+            <div className="flex gap-2">
+              <input
+                {...register('liveDemoUrl')}
+                onBlur={(e) => {
+                  if (e.target.value && !thumbnailUrlValue) {
+                    handleFetchPreview(e.target.value);
+                  }
+                }}
+                placeholder="https://..."
+                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              />
+              <button
+                type="button"
+                disabled={fetchingPreview}
+                onClick={() => handleFetchPreview()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 hover:border-indigo-500 text-xs font-medium text-indigo-300 shrink-0"
+                title="Fetch thumbnail & metadata from URL"
+              >
+                {fetchingPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                Preview
+              </button>
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Thumbnail URL</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Thumbnail URL (auto-filled from Preview)</label>
             <input
               {...register('thumbnailUrl')}
               placeholder="https://..."
@@ -180,6 +238,26 @@ export function ProjectsManagerPage() {
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
           />
         </div>
+
+        {(linkPreview || thumbnailUrlValue) && (
+          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col sm:flex-row gap-4 items-start">
+            {thumbnailUrlValue && (
+              <img
+                src={thumbnailUrlValue}
+                alt="Project thumbnail preview"
+                className="w-full sm:w-40 h-24 object-cover rounded-lg border border-slate-800 shrink-0"
+              />
+            )}
+            <div className="text-xs space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 text-indigo-400 font-medium">
+                <Globe className="h-3.5 w-3.5" />
+                <span>{linkPreview?.siteName || 'URL Preview'}</span>
+              </div>
+              {linkPreview?.title && <p className="text-sm font-semibold text-white truncate">{linkPreview.title}</p>}
+              {linkPreview?.description && <p className="text-slate-400 line-clamp-2">{linkPreview.description}</p>}
+            </div>
+          </div>
+        )}
 
         <label className="inline-flex items-center gap-2 text-sm text-slate-300">
           <input type="checkbox" {...register('isFeatured')} className="rounded border-slate-700" />

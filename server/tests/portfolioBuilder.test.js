@@ -114,4 +114,22 @@ describe('Portfolio Builder APIs (Education, Experience, Skills, Projects)', () 
       .set('Authorization', `Bearer ${tokenB}`);
     expect(bobGetProj.status).toBe(404);
   });
+
+  it('blocks SSRF private/localhost URLs on /projects/preview-link', async () => {
+    const token = await createTestUser('ssrf@example.com', 'ssrfuser');
+
+    const localRes = await request(app)
+      .post('/api/v1/projects/preview-link')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ url: 'http://127.0.0.1:5000/api/v1/health' });
+
+    expect(localRes.status).toBe(400);
+
+    const localhostRes = await request(app)
+      .post('/api/v1/projects/preview-link')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ url: 'http://localhost:5000' });
+
+    expect(localhostRes.status).toBe(400);
+  });
 });

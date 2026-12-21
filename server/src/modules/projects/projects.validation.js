@@ -31,3 +31,12 @@ export const createProjectSchema = z.object({
 });
 
 export const updateProjectSchema = createProjectSchema.partial();
+
+export const previewLinkSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .refine((val) => /^https?:\/\/.+/i.test(val), {
+      message: 'Must be a valid http(s) URL',
+    }),
+});

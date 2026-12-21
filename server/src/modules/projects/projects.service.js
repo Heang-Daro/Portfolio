@@ -1,4 +1,5 @@
 import { ApiError } from '../../utils/ApiError.js';
+import { fetchLinkPreview } from '../../utils/linkPreview.js';
 import {
   deleteOwnedResource,
   getOwnedResource,
@@ -47,10 +48,26 @@ export async function getProjectById(userId, id) {
   return getOwnedResource(Project, userId, id, 'Project');
 }
 
+async function resolveAutoThumbnail(data) {
+  if (data.thumbnailUrl) return data.thumbnailUrl;
+  const candidateUrl = data.liveDemoUrl || data.githubUrl;
+  if (!candidateUrl) return '';
+  try {
+    const preview = await fetchLinkPreview(candidateUrl);
+    return preview.imageUrl || '';
+  } catch {
+    return '';
+  }
+}
+
 export async function createProject(userId, data) {
-  const slug = await resolveUniqueProjectSlug(userId, data.title, data.slug);
+  const [slug, thumbnailUrl] = await Promise.all([
+    resolveUniqueProjectSlug(userId, data.title, data.slug),
+    resolveAutoThumbnail(data),
+  ]);
   const project = await Project.create({
     ...data,
+    thumbnailUrl,
     slug,
     user: userId,
   });
@@ -67,10 +84,25 @@ export async function updateProject(userId, id, data) {
   if (data.slug) {
     updates.slug = await resolveUniqueProjectSlug(userId, existing.title, data.slug, id);
   }
+  if (!updates.thumbnailUrl && !existing.thumbnailUrl && (updates.liveDemoUrl || updates.githubUrl)) {
+    updates.thumbnailUrl = await resolveAutoThumbnail({
+      thumbnailUrl: '',
+      liveDemoUrl: updates.liveDemoUrl || existing.liveDemoUrl,
+      githubUrl: updates.githubUrl || existing.githubUrl,
+    });
+  }
 
   Object.assign(existing, updates);
   await existing.save();
   return existing.toJSON();
+}
+
+export async function previewProjectLink(url) {
+  try {
+    return await fetchLinkPreview(url);
+  } catch (err) {
+    throw new ApiError(400, err.message || 'Could not fetch link preview');
+  }
 }
 
 export async function deleteProject(userId, id) {

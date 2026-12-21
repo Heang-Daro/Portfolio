@@ -5,6 +5,7 @@ import * as controller from './projects.controller.js';
 import {
   createProjectSchema,
   objectIdParamSchema,
+  previewLinkSchema,
   updateProjectSchema,
 } from './projects.validation.js';
 
@@ -12,6 +13,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.post('/preview-link', validate({ body: previewLinkSchema }), controller.previewLink);
 router.get('/', controller.list);
 router.post('/', validate({ body: createProjectSchema }), controller.create);
 router.get('/:id', validate({ params: objectIdParamSchema }), controller.getOne);

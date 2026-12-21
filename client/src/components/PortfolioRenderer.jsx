@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Briefcase,
   Code2,
@@ -30,6 +31,37 @@ const SOCIAL_META = [
   { key: 'dribbble', label: 'Dribbble', icon: Globe },
   { key: 'behance', label: 'Behance', icon: Globe },
 ];
+
+function RevealOnScroll({ children, className = '' }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (visible || !ref.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function PortfolioRenderer({
   profile,
@@ -123,17 +155,17 @@ export function PortfolioRenderer({
       return (
         <section id="about" key="about" className="relative pt-12 pb-14 border-b" style={{ borderColor: `${colors.text}18` }}>
           <div
-            className="pointer-events-none absolute -top-12 -left-16 h-64 w-64 rounded-full blur-3xl opacity-20"
+            className="pointer-events-none absolute -top-12 -left-16 h-64 w-64 rounded-full blur-3xl opacity-20 animate-float-slow"
             style={{ backgroundColor: colors.primary }}
           />
           <div
-            className="pointer-events-none absolute top-10 right-0 h-52 w-52 rounded-full blur-3xl opacity-15"
-            style={{ backgroundColor: colors.accent }}
+            className="pointer-events-none absolute top-10 right-0 h-52 w-52 rounded-full blur-3xl opacity-15 animate-float-slow"
+            style={{ backgroundColor: colors.accent, animationDelay: '2s' }}
           />
 
-          <div className="relative flex flex-col md:flex-row items-start md:items-center gap-7">
+          <div className="relative flex flex-col md:flex-row items-start md:items-center gap-7 animate-fade-in-up">
             <div
-              className="p-1 rounded-3xl shrink-0 shadow-xl"
+              className="p-1 rounded-3xl shrink-0 shadow-xl transition-transform duration-300 hover:scale-[1.03]"
               style={{
                 background: `linear-gradient(135deg, ${colors.primary}, ${colors.accent})`,
               }}
@@ -163,7 +195,16 @@ export function PortfolioRenderer({
                   color: colors.accent,
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <span className="relative flex h-2 w-2">
+                  <span
+                    className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                    style={{ backgroundColor: colors.accent }}
+                  />
+                  <span
+                    className="relative inline-flex rounded-full h-2 w-2"
+                    style={{ backgroundColor: colors.accent }}
+                  />
+                </span>
                 {isDeveloper ? `~/portfolio/@${profile?.username}` : `@${profile?.username || 'portfolio'}`}
               </div>
 
@@ -256,235 +297,245 @@ export function PortfolioRenderer({
 
     if (key === 'experience' && experience.length > 0) {
       return (
-        <section id="experience" key="experience" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
-          <div className="flex items-center gap-2.5 mb-7">
-            <Briefcase className="h-5 w-5" style={{ color: colors.primary }} />
-            <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-              Experience
-            </h2>
-          </div>
-          <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-current/15">
-            {experience.map((exp) => (
-              <div key={exp._id} className="relative p-5 sm:p-6 rounded-2xl border transition-shadow hover:shadow-lg" style={surfaceStyle}>
-                <span
-                  className="absolute -left-[25px] top-7 h-3.5 w-3.5 rounded-full border-2"
-                  style={{ backgroundColor: colors.primary, borderColor: colors.background }}
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold">{exp.position}</h3>
+        <RevealOnScroll key="experience">
+          <section id="experience" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
+            <div className="flex items-center gap-2.5 mb-7">
+              <Briefcase className="h-5 w-5" style={{ color: colors.primary }} />
+              <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
+                Experience
+              </h2>
+            </div>
+            <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-current/15">
+              {experience.map((exp) => (
+                <div key={exp._id} className="relative p-5 sm:p-6 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg" style={surfaceStyle}>
                   <span
-                    className="text-xs px-2.5 py-1 rounded-full font-medium"
-                    style={{ backgroundColor: `${colors.primary}1a`, color: colors.primary }}
-                  >
-                    {exp.startDate?.slice(0, 7)} — {exp.isCurrent ? 'Present' : exp.endDate?.slice(0, 7) || ''}
-                  </span>
+                    className="absolute -left-[25px] top-7 h-3.5 w-3.5 rounded-full border-2 shadow-sm"
+                    style={{ backgroundColor: colors.primary, borderColor: colors.background }}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold">{exp.position}</h3>
+                    <span
+                      className="text-xs px-2.5 py-1 rounded-full font-medium"
+                      style={{ backgroundColor: `${colors.primary}1a`, color: colors.primary }}
+                    >
+                      {exp.startDate?.slice(0, 7)} — {exp.isCurrent ? 'Present' : exp.endDate?.slice(0, 7) || ''}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium mt-1 opacity-85">
+                    {exp.company}
+                    {exp.employmentType ? ` · ${exp.employmentType}` : ''}
+                    {exp.location ? ` · ${exp.location}` : ''}
+                  </p>
+                  {exp.description && (
+                    <p className="mt-3 text-sm leading-relaxed opacity-85 whitespace-pre-line">{exp.description}</p>
+                  )}
                 </div>
-                <p className="text-sm font-medium mt-1 opacity-85">
-                  {exp.company}
-                  {exp.employmentType ? ` · ${exp.employmentType}` : ''}
-                  {exp.location ? ` · ${exp.location}` : ''}
-                </p>
-                {exp.description && (
-                  <p className="mt-3 text-sm leading-relaxed opacity-85 whitespace-pre-line">{exp.description}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </RevealOnScroll>
       );
     }
 
     if (key === 'education' && education.length > 0) {
       return (
-        <section id="education" key="education" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
-          <div className="flex items-center gap-2.5 mb-7">
-            <GraduationCap className="h-5 w-5" style={{ color: colors.primary }} />
-            <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-              Education
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {education.map((edu) => (
-              <div key={edu._id} className="p-5 sm:p-6 rounded-2xl border" style={surfaceStyle}>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-lg font-semibold leading-snug">
-                    {edu.degree}
-                    {edu.fieldOfStudy ? ` in ${edu.fieldOfStudy}` : ''}
-                  </h3>
-                  <span className="text-xs opacity-70 shrink-0">
-                    {edu.startDate?.slice(0, 4)} — {edu.isCurrent ? 'Now' : edu.endDate?.slice(0, 4) || ''}
-                  </span>
+        <RevealOnScroll key="education">
+          <section id="education" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
+            <div className="flex items-center gap-2.5 mb-7">
+              <GraduationCap className="h-5 w-5" style={{ color: colors.primary }} />
+              <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
+                Education
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {education.map((edu) => (
+                <div key={edu._id} className="p-5 sm:p-6 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg" style={surfaceStyle}>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-lg font-semibold leading-snug">
+                      {edu.degree}
+                      {edu.fieldOfStudy ? ` in ${edu.fieldOfStudy}` : ''}
+                    </h3>
+                    <span className="text-xs opacity-70 shrink-0">
+                      {edu.startDate?.slice(0, 4)} — {edu.isCurrent ? 'Now' : edu.endDate?.slice(0, 4) || ''}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium mt-1" style={{ color: colors.primary }}>
+                    {edu.institution}
+                  </p>
+                  {edu.description && <p className="mt-2.5 text-sm opacity-85 leading-relaxed">{edu.description}</p>}
                 </div>
-                <p className="text-sm font-medium mt-1" style={{ color: colors.primary }}>
-                  {edu.institution}
-                </p>
-                {edu.description && <p className="mt-2.5 text-sm opacity-85 leading-relaxed">{edu.description}</p>}
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </RevealOnScroll>
       );
     }
 
     if (key === 'skills' && skills.length > 0) {
       return (
-        <section id="skills" key="skills" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
-          <div className="flex items-center gap-2.5 mb-7">
-            <Code2 className="h-5 w-5" style={{ color: colors.primary }} />
-            <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-              Skills & Expertise
-            </h2>
-          </div>
-          <div className="space-y-6">
-            {Object.entries(groupedSkills).map(([category, catSkills]) => (
-              <div key={category}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider opacity-65 mb-3">{category}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {catSkills.map((skill) => {
-                    const level = PROFICIENCY_LEVELS[skill.proficiencyLevel] || 2;
-                    return (
-                      <div
-                        key={skill._id}
-                        className="p-4 rounded-xl border flex items-center justify-between gap-3"
-                        style={surfaceStyle}
-                      >
-                        <div>
-                          <p className="font-medium text-sm">{skill.name}</p>
-                          <p className="text-xs opacity-70 mt-0.5">
-                            {skill.proficiencyLevel}
-                            {skill.yearsOfExperience ? ` · ${skill.yearsOfExperience}y` : ''}
-                          </p>
+        <RevealOnScroll key="skills">
+          <section id="skills" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
+            <div className="flex items-center gap-2.5 mb-7">
+              <Code2 className="h-5 w-5" style={{ color: colors.primary }} />
+              <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
+                Skills & Expertise
+              </h2>
+            </div>
+            <div className="space-y-6">
+              {Object.entries(groupedSkills).map(([category, catSkills]) => (
+                <div key={category}>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider opacity-65 mb-3">{category}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {catSkills.map((skill) => {
+                      const level = PROFICIENCY_LEVELS[skill.proficiencyLevel] || 2;
+                      return (
+                        <div
+                          key={skill._id}
+                          className="p-4 rounded-xl border flex items-center justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
+                          style={surfaceStyle}
+                        >
+                          <div>
+                            <p className="font-medium text-sm">{skill.name}</p>
+                            <p className="text-xs opacity-70 mt-0.5">
+                              {skill.proficiencyLevel}
+                              {skill.yearsOfExperience ? ` · ${skill.yearsOfExperience}y` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1" aria-label={skill.proficiencyLevel}>
+                            {[1, 2, 3, 4].map((dot) => (
+                              <span
+                                key={dot}
+                                className="h-2 w-2 rounded-full transition-transform duration-200"
+                                style={{
+                                  backgroundColor: dot <= level ? colors.accent : `${colors.text}22`,
+                                }}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1" aria-label={skill.proficiencyLevel}>
-                          {[1, 2, 3, 4].map((dot) => (
-                            <span
-                              key={dot}
-                              className="h-2 w-2 rounded-full"
-                              style={{
-                                backgroundColor: dot <= level ? colors.accent : `${colors.text}22`,
-                              }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </RevealOnScroll>
       );
     }
 
     if (key === 'projects' && projects.length > 0) {
       return (
-        <section id="projects" key="projects" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
-          <div className="flex items-center gap-2.5 mb-7">
-            <Sparkles className="h-5 w-5" style={{ color: colors.primary }} />
-            <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
-              Featured Projects
-            </h2>
-          </div>
-          <div className={`grid grid-cols-1 ${isCreative ? 'md:grid-cols-2 gap-6' : 'md:grid-cols-2 gap-5'}`}>
-            {projects.map((proj) => (
-              <article
-                key={proj._id}
-                className="group rounded-2xl border overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1 hover:shadow-xl"
-                style={surfaceStyle}
-              >
-                <div>
-                  <div className="relative h-44 w-full overflow-hidden border-b" style={{ borderColor: `${colors.text}14` }}>
-                    {proj.thumbnailUrl ? (
-                      <img
-                        src={proj.thumbnailUrl}
-                        alt={proj.title}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div
-                        className="w-full h-full flex items-center justify-center text-2xl font-bold opacity-80"
-                        style={{
-                          background: `linear-gradient(135deg, ${colors.primary}28, ${colors.accent}22)`,
-                          color: colors.primary,
-                        }}
-                      >
-                        {proj.title?.slice(0, 2).toUpperCase()}
-                      </div>
-                    )}
-                    {proj.isFeatured && (
-                      <span
-                        className="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow"
-                        style={{ backgroundColor: colors.primary, color: '#ffffff' }}
-                      >
-                        Featured
-                      </span>
-                    )}
+        <RevealOnScroll key="projects">
+          <section id="projects" className="py-12 border-b" style={{ borderColor: `${colors.text}18` }}>
+            <div className="flex items-center gap-2.5 mb-7">
+              <Sparkles className="h-5 w-5" style={{ color: colors.primary }} />
+              <h2 className="text-2xl font-bold tracking-tight" style={headingStyle}>
+                Featured Projects
+              </h2>
+            </div>
+            <div className={`grid grid-cols-1 ${isCreative ? 'md:grid-cols-2 gap-6' : 'md:grid-cols-2 gap-5'}`}>
+              {projects.map((proj) => (
+                <article
+                  key={proj._id}
+                  className="group rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+                  style={surfaceStyle}
+                >
+                  <div>
+                    <div className="relative h-44 w-full overflow-hidden border-b" style={{ borderColor: `${colors.text}14` }}>
+                      {proj.thumbnailUrl ? (
+                        <img
+                          src={proj.thumbnailUrl}
+                          alt={proj.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div
+                          className="w-full h-full flex items-center justify-center text-2xl font-bold opacity-80 transition-transform duration-500 group-hover:scale-105"
+                          style={{
+                            background: `linear-gradient(135deg, ${colors.primary}28, ${colors.accent}22)`,
+                            color: colors.primary,
+                          }}
+                        >
+                          {proj.title?.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      {proj.isFeatured && (
+                        <span
+                          className="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow"
+                          style={{ backgroundColor: colors.primary, color: '#ffffff' }}
+                        >
+                          Featured
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-5">
+                      <h3 className="text-lg font-semibold">{proj.title}</h3>
+                      <p className="mt-2 text-sm opacity-85 leading-relaxed">{proj.description}</p>
+                      {proj.technologies?.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-4">
+                          {proj.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className="text-xs px-2.5 py-0.5 rounded-md font-medium"
+                              style={{ backgroundColor: `${colors.primary}20`, color: colors.accent }}
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="p-5">
-                    <h3 className="text-lg font-semibold">{proj.title}</h3>
-                    <p className="mt-2 text-sm opacity-85 leading-relaxed">{proj.description}</p>
-                    {proj.technologies?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-4">
-                        {proj.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="text-xs px-2.5 py-0.5 rounded-md font-medium"
-                            style={{ backgroundColor: `${colors.primary}20`, color: colors.accent }}
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {(proj.githubUrl || proj.liveDemoUrl) && (
-                  <div
-                    className="px-5 py-3.5 border-t flex items-center gap-4 text-sm font-medium"
-                    style={{ borderColor: `${colors.text}14` }}
-                  >
-                    {proj.githubUrl && (
-                      <a
-                        href={proj.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => onProjectClick?.(proj._id)}
-                        className="inline-flex items-center gap-1.5 opacity-85 hover:opacity-100"
-                      >
-                        <Github className="h-4 w-4" /> Code
-                      </a>
-                    )}
-                    {proj.liveDemoUrl && (
-                      <a
-                        href={proj.liveDemoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => onProjectClick?.(proj._id)}
-                        className="inline-flex items-center gap-1.5 hover:underline"
-                        style={{ color: colors.accent }}
-                      >
-                        <ExternalLink className="h-4 w-4" /> Live Demo
-                      </a>
-                    )}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
+                  {(proj.githubUrl || proj.liveDemoUrl) && (
+                    <div
+                      className="px-5 py-3.5 border-t flex items-center gap-4 text-sm font-medium"
+                      style={{ borderColor: `${colors.text}14` }}
+                    >
+                      {proj.githubUrl && (
+                        <a
+                          href={proj.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => onProjectClick?.(proj._id)}
+                          className="inline-flex items-center gap-1.5 opacity-85 hover:opacity-100 transition-opacity"
+                        >
+                          <Github className="h-4 w-4" /> Code
+                        </a>
+                      )}
+                      {proj.liveDemoUrl && (
+                        <a
+                          href={proj.liveDemoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => onProjectClick?.(proj._id)}
+                          className="inline-flex items-center gap-1.5 hover:underline transition-transform group-hover:translate-x-0.5"
+                          style={{ color: colors.accent }}
+                        >
+                          <ExternalLink className="h-4 w-4" /> Live Demo
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        </RevealOnScroll>
       );
     }
 
     if (key === 'contact' && contactSection) {
       return (
-        <section id="contact" key="contact" className="py-12">
-          <div className="p-6 sm:p-8 rounded-2xl border" style={surfaceStyle}>
-            {contactSection}
-          </div>
-        </section>
+        <RevealOnScroll key="contact">
+          <section id="contact" className="py-12">
+            <div className="p-6 sm:p-8 rounded-2xl border" style={surfaceStyle}>
+              {contactSection}
+            </div>
+          </section>
+        </RevealOnScroll>
       );
     }
 
