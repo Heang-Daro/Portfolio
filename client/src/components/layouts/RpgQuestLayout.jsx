@@ -67,18 +67,22 @@ export function RpgQuestLayout({
                   {profile?.bio && <p className="text-sm opacity-85 leading-relaxed">{profile.bio}</p>}
                   {activeSocials.length > 0 && (
                     <div className="flex flex-wrap gap-2">
-                      {activeSocials.map((s) => (
-                        <a
-                          key={s.key}
-                          href={profile.socialLinks[s.key]}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-bold px-3 py-1 rounded-full border"
-                          style={{ borderColor: `${colors.accent}55`, color: colors.accent }}
-                        >
-                          {s.label}
-                        </a>
-                      ))}
+                      {activeSocials.map((s) => {
+                        const Icon = s.icon;
+                        return (
+                          <a
+                            key={s.key}
+                            href={profile.socialLinks[s.key]}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border"
+                            style={{ borderColor: `${colors.accent}55`, color: colors.accent }}
+                          >
+                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                            {s.label}
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

@@ -44,11 +44,15 @@ export function BlueprintLayout({
             {profile?.bio && <p className="text-xs sm:text-sm opacity-80 mt-4 leading-relaxed max-w-3xl">{profile.bio}</p>}
             {activeSocials.length > 0 && (
               <div className="flex flex-wrap gap-3 pt-4 text-xs">
-                {activeSocials.map((s) => (
-                  <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="underline">
-                    [{s.label}]
-                  </a>
-                ))}
+                {activeSocials.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline">
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      [{s.label}]
+                    </a>
+                  );
+                })}
               </div>
             )}
           </header>

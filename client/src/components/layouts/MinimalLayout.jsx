@@ -59,17 +59,21 @@ export function MinimalLayout({
                 Website
               </a>
             )}
-            {activeSocials.map((s) => (
-              <a
-                key={s.key}
-                href={profile.socialLinks[s.key]}
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-4"
-              >
-                {s.label}
-              </a>
-            ))}
+            {activeSocials.map((s) => {
+              const Icon = s.icon;
+              return (
+                <a
+                  key={s.key}
+                  href={profile.socialLinks[s.key]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {s.label}
+                </a>
+              );
+            })}
           </div>
         </header>
       );

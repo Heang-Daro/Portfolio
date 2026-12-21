@@ -69,18 +69,22 @@ export function NeoBrutalismLayout({
                   <MapPin className="h-3.5 w-3.5" /> {profile.location}
                 </span>
               )}
-              {activeSocials.map((s) => (
-                <a
-                  key={s.key}
-                  href={profile.socialLinks[s.key]}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform hover:-translate-y-0.5"
-                  style={{ backgroundColor: colors.accent, color: accentText, boxShadow: '3px 3px 0px #000000' }}
-                >
-                  {s.label} <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              ))}
+              {activeSocials.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <a
+                    key={s.key}
+                    href={profile.socialLinks[s.key]}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform hover:-translate-y-0.5"
+                    style={{ backgroundColor: colors.accent, color: accentText, boxShadow: '3px 3px 0px #000000' }}
+                  >
+                    {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
+                    {s.label} <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </header>

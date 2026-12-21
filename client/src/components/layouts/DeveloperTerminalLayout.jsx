@@ -82,18 +82,22 @@ export function DeveloperTerminalLayout({
                     [Website]
                   </a>
                 )}
-                {activeSocials.map((s) => (
-                  <a
-                    key={s.key}
-                    href={profile.socialLinks[s.key]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                    style={{ color: colors.accent }}
-                  >
-                    [{s.label}]
-                  </a>
-                ))}
+                {activeSocials.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <a
+                      key={s.key}
+                      href={profile.socialLinks[s.key]}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 underline"
+                      style={{ color: colors.accent }}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      [{s.label}]
+                    </a>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { Github, Globe, Heart, Linkedin, Music2, Send, Twitter, Youtube } from 'lucide-react';
+import {
+  BehanceIcon,
+  DribbbleIcon,
+  FacebookIcon,
+  GitHubIcon,
+  InLoveIcon,
+  LinkedInIcon,
+  TelegramIcon,
+  TikTokIcon,
+  TwitterIcon,
+  YouTubeIcon,
+} from '../icons/SocialIcons.jsx';
 
 export const SOCIAL_META = [
-  { key: 'github', label: 'GitHub', icon: Github },
-  { key: 'linkedin', label: 'LinkedIn', icon: Linkedin },
-  { key: 'telegram', label: 'Telegram', icon: Send },
-  { key: 'facebook', label: 'Facebook', icon: Globe },
-  { key: 'tiktok', label: 'TikTok', icon: Music2 },
-  { key: 'inLove', label: 'In Love', icon: Heart },
-  { key: 'youtube', label: 'YouTube', icon: Youtube },
-  { key: 'twitter', label: 'Twitter', icon: Twitter },
-  { key: 'dribbble', label: 'Dribbble', icon: Globe },
-  { key: 'behance', label: 'Behance', icon: Globe },
+  { key: 'github', label: 'GitHub', icon: GitHubIcon },
+  { key: 'linkedin', label: 'LinkedIn', icon: LinkedInIcon },
+  { key: 'telegram', label: 'Telegram', icon: TelegramIcon },
+  { key: 'facebook', label: 'Facebook', icon: FacebookIcon },
+  { key: 'tiktok', label: 'TikTok', icon: TikTokIcon },
+  { key: 'inLove', label: 'In Love', icon: InLoveIcon },
+  { key: 'youtube', label: 'YouTube', icon: YouTubeIcon },
+  { key: 'twitter', label: 'Twitter', icon: TwitterIcon },
+  { key: 'dribbble', label: 'Dribbble', icon: DribbbleIcon },
+  { key: 'behance', label: 'Behance', icon: BehanceIcon },
 ];
 
 export function RevealOnScroll({ children, className = '', disabled = false }) {

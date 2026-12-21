@@ -56,18 +56,22 @@ export function CreativeGalleryLayout({
                 Website
               </a>
             )}
-            {activeSocials.map((s) => (
-              <a
-                key={s.key}
-                href={profile.socialLinks[s.key]}
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-1.5 rounded-full text-xs font-semibold border"
-                style={{ borderColor: `${colors.primary}55`, color: colors.primary }}
-              >
-                {s.label}
-              </a>
-            ))}
+            {activeSocials.map((s) => {
+              const Icon = s.icon;
+              return (
+                <a
+                  key={s.key}
+                  href={profile.socialLinks[s.key]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold border"
+                  style={{ borderColor: `${colors.primary}55`, color: colors.primary }}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {s.label}
+                </a>
+              );
+            })}
           </div>
         </header>
       );

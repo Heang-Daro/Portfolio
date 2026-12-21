@@ -92,11 +92,15 @@ export function DesktopOsLayout({
                       )}
                       {profile?.bio && <p className="text-sm opacity-80 pt-1">{profile.bio}</p>}
                       <div className="flex flex-wrap gap-2 pt-2">
-                        {activeSocials.map((s) => (
-                          <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="text-xs px-2.5 py-1 rounded bg-white/10 hover:bg-white/20">
-                            {s.label}
-                          </a>
-                        ))}
+                        {activeSocials.map((s) => {
+                          const Icon = s.icon;
+                          return (
+                            <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded bg-white/10 hover:bg-white/20">
+                              <Icon className="h-3.5 w-3.5 shrink-0" />
+                              {s.label}
+                            </a>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

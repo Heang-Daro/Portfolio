@@ -55,17 +55,21 @@ export function StreamingLayout({
                 More Info
               </a>
             )}
-            {activeSocials.map((s) => (
-              <a
-                key={s.key}
-                href={profile.socialLinks[s.key]}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-semibold px-3 py-2 rounded-md border border-white/15 opacity-85 hover:opacity-100"
-              >
-                {s.label}
-              </a>
-            ))}
+            {activeSocials.map((s) => {
+              const Icon = s.icon;
+              return (
+                <a
+                  key={s.key}
+                  href={profile.socialLinks[s.key]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-md border border-white/15 opacity-85 hover:opacity-100"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {s.label}
+                </a>
+              );
+            })}
           </div>
         </section>
       );

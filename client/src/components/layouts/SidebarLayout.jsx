@@ -202,19 +202,23 @@ export function SidebarLayout({
               </p>
             )}
             {activeSocials.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-2">
-                {activeSocials.map((s) => (
-                  <a
-                    key={s.key}
-                    href={profile.socialLinks[s.key]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline underline-offset-4"
-                    style={{ color: colors.accent }}
-                  >
-                    {s.label}
-                  </a>
-                ))}
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                {activeSocials.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <a
+                      key={s.key}
+                      href={profile.socialLinks[s.key]}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                      style={{ color: colors.accent }}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      {s.label}
+                    </a>
+                  );
+                })}
               </div>
             )}
           </div>

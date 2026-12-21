@@ -5,6 +5,7 @@ import { profileService } from '../services/profileService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useToastStore } from '../stores/toastStore.js';
+import { SOCIAL_META } from '../components/layouts/layoutUtils.jsx';
 import { Button, Card, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function ProfileEditorPage() {
@@ -260,15 +261,23 @@ export function ProfileEditorPage() {
               { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/...' },
               { key: 'dribbble', label: 'Dribbble', placeholder: 'https://dribbble.com/...' },
               { key: 'behance', label: 'Behance', placeholder: 'https://behance.net/...' },
-            ].map((network) => (
-              <FormField key={network.key} label={network.label}>
-                <input
-                  {...register(`socialLinks.${network.key}`)}
-                  placeholder={network.placeholder}
-                  className="ph-input"
-                />
-              </FormField>
-            ))}
+            ].map((network) => {
+              const Icon = SOCIAL_META.find((s) => s.key === network.key)?.icon;
+              return (
+                <div key={network.key} className="space-y-1.5">
+                  <label htmlFor={`social-${network.key}`} className="flex items-center gap-2 text-sm font-medium text-slate-200">
+                    {Icon && <Icon className="h-4 w-4 text-slate-300 shrink-0" />}
+                    <span>{network.label}</span>
+                  </label>
+                  <input
+                    id={`social-${network.key}`}
+                    {...register(`socialLinks.${network.key}`)}
+                    placeholder={network.placeholder}
+                    className="ph-input"
+                  />
+                </div>
+              );
+            })}
           </div>
         </Card>
 

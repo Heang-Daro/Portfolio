@@ -43,11 +43,15 @@ export function MagazineLayout({
             <div className="space-y-3 text-sm opacity-85">
               {profile?.bio && <p className="leading-relaxed">{profile.bio}</p>}
               <div className="flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-wider">
-                {activeSocials.map((s) => (
-                  <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="underline">
-                    {s.label}
-                  </a>
-                ))}
+                {activeSocials.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <a key={s.key} href={profile.socialLinks[s.key]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline">
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      {s.label}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>
