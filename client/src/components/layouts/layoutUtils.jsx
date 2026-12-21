@@ -44,9 +44,12 @@ export function RevealOnScroll({ children, className = '', disabled = false }) {
 }
 
 export function getInitials(name) {
-  return (name || 'PH')
-    .split(' ')
-    .filter(Boolean)
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'PH';
+  return parts
     .map((p) => p[0])
     .join('')
     .slice(0, 2)
