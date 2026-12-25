@@ -1,4 +1,8 @@
 import { Router } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { env } from '../../config/env.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/ApiResponse.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -135,3 +139,128 @@ router.post(
 );
 
 export default router;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_OG_IMAGE_PATH = path.resolve(__dirname, '../../assets/og-default.png');
+
+const CRAWLER_UA_RE =
+  /TelegramBot|facebookexternalhit|Facebot|Twitterbot|Discordbot|Slackbot|WhatsApp|LinkedInBot|Googlebot|Applebot|Embedly|Pinterest|vkShare|SkypeUriPreview|curl|Wget/i;
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sendDefaultOgImage(res) {
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  if (fs.existsSync(DEFAULT_OG_IMAGE_PATH)) {
+    return res.sendFile(DEFAULT_OG_IMAGE_PATH);
+  }
+  return res.status(404).end();
+}
+
+router.get(
+  '/portfolio/:username/og-image',
+  asyncHandler(async (req, res) => {
+    const username = String(req.params.username || '').toLowerCase().replace(/^@/, '');
+    const profile = await UserProfile.findOne({ username });
+
+    if (!profile || !profile.isPublic) {
+      return sendDefaultOgImage(res);
+    }
+
+    const portfolio = await Portfolio.findOne({ user: profile.user });
+    if (!portfolio || portfolio.status === 'draft') {
+      return sendDefaultOgImage(res);
+    }
+
+    const photo = String(profile.profilePhotoUrl || '').trim();
+    const dataUriMatch = photo.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
+    if (dataUriMatch) {
+      const buffer = Buffer.from(dataUriMatch[2], 'base64');
+      res.setHeader('Content-Type', dataUriMatch[1].toLowerCase());
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.send(buffer);
+    }
+
+    if (/^https?:\/\//i.test(photo)) {
+      return res.redirect(302, photo);
+    }
+
+    const featuredProject = await Project.findOne({
+      user: profile.user,
+      visibility: 'public',
+      thumbnailUrl: { $regex: /^https?:\/\//i },
+    }).sort({ isFeatured: -1, createdAt: -1 });
+
+    if (featuredProject?.thumbnailUrl) {
+      return res.redirect(302, featuredProject.thumbnailUrl);
+    }
+
+    return sendDefaultOgImage(res);
+  }),
+);
+
+export const publicShareMetaHandler = asyncHandler(async (req, res) => {
+  const username = String(req.params.username || '').toLowerCase().replace(/^@/, '');
+  const primaryClientOrigin = env.CLIENT_URL.split(',')[0].trim().replace(/\/+$/, '');
+  const targetUrl = `${primaryClientOrigin}/@${encodeURIComponent(username)}`;
+  const userAgent = req.headers['user-agent'] || '';
+
+  if (!CRAWLER_UA_RE.test(userAgent)) {
+    return res.redirect(302, targetUrl);
+  }
+
+  const profile = await UserProfile.findOne({ username });
+  const portfolio = profile ? await Portfolio.findOne({ user: profile.user }) : null;
+  const isVisible = Boolean(profile && profile.isPublic && portfolio && portfolio.status !== 'draft');
+
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.get('host');
+  const apiOrigin = `${proto}://${host}`;
+
+  const title = isVisible
+    ? portfolio.seo?.title ||
+      `${profile.fullName}${profile.professionalTitle ? ` — ${profile.professionalTitle}` : ' — PortfolioHub'}`
+    : 'PortfolioHub — Build, Customize & Share Your Portfolio';
+
+  const description = isVisible
+    ? portfolio.seo?.description ||
+      profile.bio ||
+      `Explore ${profile.fullName}'s projects, skills, and experience on PortfolioHub.`
+    : 'Build, customize, and share your developer or designer portfolio on PortfolioHub.';
+
+  const imageUrl = isVisible
+    ? `${apiOrigin}/api/v1/public/portfolio/${encodeURIComponent(username)}/og-image`
+    : `${primaryClientOrigin}/og-default.png`;
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="PortfolioHub" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
+    <meta property="og:url" content="${escapeHtml(targetUrl)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${escapeHtml(imageUrl)}" />
+  </head>
+  <body>
+    <p><a href="${escapeHtml(targetUrl)}">${escapeHtml(title)}</a></p>
+  </body>
+</html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  return res.status(200).send(html);
+});

@@ -40,6 +40,7 @@ export const updatePortfolioThemeSchema = z.object({
       'rpg-quest',
       'streaming',
       'blueprint',
+      'aurora-orbit',
     ])
     .optional(),
   applyThemeDefaults: z.boolean().optional().default(false),

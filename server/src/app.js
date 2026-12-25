@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
+import { publicShareMetaHandler } from './modules/public/public.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { sanitizeInput } from './middleware/sanitizeInput.js';
 
@@ -43,6 +44,7 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 app.use('/api/v1', apiRoutes);
+app.get('/@:username', publicShareMetaHandler);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -46,6 +46,7 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'rpg-quest',
       'streaming',
       'blueprint',
+      'aurora-orbit',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 

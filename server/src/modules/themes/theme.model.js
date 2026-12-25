@@ -15,6 +15,7 @@ const THEME_SLUGS = [
   'rpg-quest',
   'streaming',
   'blueprint',
+  'aurora-orbit',
 ];
 
 const themeSchema = new mongoose.Schema(

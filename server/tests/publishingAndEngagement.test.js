@@ -175,4 +175,33 @@ describe('Publishing, QR Code, Analytics & Contact System', () => {
       .set('Authorization', `Bearer ${tokenA}`);
     expect(delMsg.status).toBe(200);
   });
+
+  it('serves dynamic Open Graph HTML for crawlers and OG image for published portfolios', async () => {
+    const token = await registerUser('oguser@example.com', 'oguser');
+    await request(app)
+      .patch('/api/v1/profile/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ fullName: 'Heang Daro', professionalTitle: 'Full-Stack Developer' });
+    await request(app)
+      .post('/api/v1/portfolio/publish')
+      .set('Authorization', `Bearer ${token}`);
+
+    const botRes = await request(app)
+      .get('/@oguser')
+      .set('User-Agent', 'TelegramBot (like TwitterBot)');
+    expect(botRes.status).toBe(200);
+    expect(botRes.headers['content-type']).toContain('text/html');
+    expect(botRes.text).toContain('property="og:title" content="Heang Daro — Full-Stack Developer"');
+    expect(botRes.text).toContain('/api/v1/public/portfolio/oguser/og-image');
+
+    const browserRes = await request(app)
+      .get('/@oguser')
+      .set('User-Agent', 'Mozilla/5.0 Chrome/125.0');
+    expect(browserRes.status).toBe(302);
+    expect(browserRes.headers.location).toContain('/@oguser');
+
+    const ogImgRes = await request(app).get('/api/v1/public/portfolio/oguser/og-image');
+    expect(ogImgRes.status).toBe(200);
+    expect(ogImgRes.headers['content-type']).toContain('image/png');
+  });
 });

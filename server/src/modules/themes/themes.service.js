@@ -253,6 +253,24 @@ export const BUILT_IN_THEMES = [
     },
     isActive: true,
   },
+  {
+    slug: 'aurora-orbit',
+    name: 'Aurora Orbit',
+    category: 'Developer',
+    description: 'Obsidian dark layout with floating pill navbar, orbital avatar ring, and cyan-blue gradients.',
+    defaultColors: {
+      primary: '#3b82f6',
+      background: '#090a0d',
+      surface: '#14171c',
+      text: '#f4f6f8',
+      accent: '#22d3ee',
+    },
+    defaultTypography: {
+      headingFont: 'Inter',
+      bodyFont: 'Inter',
+    },
+    isActive: true,
+  },
 ];
 
 export async function ensureDefaultThemes() {

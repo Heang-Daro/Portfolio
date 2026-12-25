@@ -13,6 +13,7 @@ import { DesktopOsLayout } from './layouts/DesktopOsLayout.jsx';
 import { RpgQuestLayout } from './layouts/RpgQuestLayout.jsx';
 import { StreamingLayout } from './layouts/StreamingLayout.jsx';
 import { BlueprintLayout } from './layouts/BlueprintLayout.jsx';
+import { AuroraOrbitLayout } from './layouts/AuroraOrbitLayout.jsx';
 
 const LAYOUT_COMPONENTS = {
   minimal: MinimalLayout,
@@ -28,6 +29,7 @@ const LAYOUT_COMPONENTS = {
   'rpg-quest': RpgQuestLayout,
   streaming: StreamingLayout,
   blueprint: BlueprintLayout,
+  'aurora-orbit': AuroraOrbitLayout,
   modern: ModernSidebarLayout,
 };
 
