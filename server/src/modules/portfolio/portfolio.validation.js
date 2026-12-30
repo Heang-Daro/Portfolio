@@ -70,6 +70,7 @@ export const updatePortfolioThemeSchema = z.object({
       experience: z.boolean().optional(),
       education: z.boolean().optional(),
       skills: z.boolean().optional(),
+      certificates: z.boolean().optional(),
       projects: z.boolean().optional(),
       contact: z.boolean().optional(),
     })

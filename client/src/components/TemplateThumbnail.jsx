@@ -58,6 +58,16 @@ const SAMPLE_SKILLS = [
   { _id: 's4', name: 'PostgreSQL', category: 'Data', proficiencyLevel: 'Advanced', yearsOfExperience: 4 },
 ];
 
+const SAMPLE_CERTIFICATES = [
+  {
+    _id: 'sample-cert-1',
+    title: 'Full-Stack Web Engineering',
+    issuer: 'Royal University of Phnom Penh',
+    issueDate: '2025-07-01',
+    description: 'Completed full-stack web architecture, REST APIs, and database systems.',
+  },
+];
+
 const SAMPLE_PROJECTS = [
   {
     _id: 'sample-proj-1',
@@ -114,10 +124,11 @@ export function TemplateThumbnail({ theme }) {
     themeSettings: {
       colors: theme.defaultColors,
       typography: theme.defaultTypography,
-      sectionOrder: ['about', 'skills', 'projects', 'experience', 'education'],
+      sectionOrder: ['about', 'skills', 'certificates', 'projects', 'experience', 'education'],
       sectionVisibility: {
         about: true,
         skills: true,
+        certificates: true,
         projects: true,
         experience: true,
         education: true,
@@ -151,6 +162,7 @@ export function TemplateThumbnail({ theme }) {
             education={SAMPLE_EDUCATION}
             experience={SAMPLE_EXPERIENCE}
             skills={SAMPLE_SKILLS}
+            certificates={SAMPLE_CERTIFICATES}
             projects={SAMPLE_PROJECTS}
             disableReveal
           />

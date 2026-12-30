@@ -26,6 +26,7 @@ function createCrudClient(basePath, itemKey, listKey) {
 export const educationService = createCrudClient('/education', 'education', 'education');
 export const experienceService = createCrudClient('/experience', 'experience', 'experience');
 export const skillsService = createCrudClient('/skills', 'skill', 'skills');
+export const certificatesService = createCrudClient('/certificates', 'certificate', 'certificates');
 export const projectsService = {
   ...createCrudClient('/projects', 'project', 'projects'),
   async previewLink(url) {

@@ -165,6 +165,7 @@ export function PublicPortfolioPage() {
         education={data.education}
         experience={data.experience}
         skills={data.skills}
+        certificates={data.certificates}
         projects={data.projects}
         contactSection={contactForm}
         onProjectClick={(projectId) => engagementService.trackProjectView(username, projectId)}

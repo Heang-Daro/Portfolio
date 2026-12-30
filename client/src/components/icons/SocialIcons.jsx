@@ -42,26 +42,27 @@ export function InLoveIcon({ className = 'h-4 w-4' }) {
   return (
     <svg viewBox="0 0 64 64" className={`${className} shrink-0`} aria-hidden="true">
       <defs>
-        <linearGradient id="inlove-grad" x1="15%" y1="85%" x2="85%" y2="15%">
-          <stop offset="0%" stopColor="#ec1876" />
-          <stop offset="55%" stopColor="#f8577b" />
-          <stop offset="100%" stopColor="#fb8574" />
-        </linearGradient>
+        <mask id="inlove-mono-mask">
+          <rect width="64" height="64" fill="#000000" />
+          {/* Solid heart base */}
+          <path
+            d="M32 55c-.8 0-1.6-.3-2.2-.8C16.2 44 8 35.1 8 24.8 8 16.9 14.2 11 22 11c4.3 0 8.1 2 10 5.2C33.9 13 37.7 11 42 11c7.8 0 14 5.9 14 13.8 0 10.3-8.2 19.2-21.8 29.4-.6.5-1.4.8-2.2.8Z"
+            fill="#ffffff"
+          />
+          {/* Cutout: video camera inside left lobe */}
+          <rect x="15.5" y="21" width="11.5" height="8.5" rx="2" fill="#000000" />
+          <path d="M27.5 23.8 32 21.2v8.1l-4.5-2.6Z" fill="#000000" />
+          {/* Cutout ring around bottom-right chat bubble */}
+          <circle cx="44" cy="41.5" r="12.5" fill="#000000" />
+          {/* Chat bubble body */}
+          <circle cx="44" cy="41.5" r="9.2" fill="#ffffff" />
+          <path d="M36.5 46.5 34.5 52l6-2Z" fill="#ffffff" />
+          {/* Two chat dots */}
+          <circle cx="41" cy="41.5" r="1.7" fill="#000000" />
+          <circle cx="47" cy="41.5" r="1.7" fill="#000000" />
+        </mask>
       </defs>
-      <circle cx="32" cy="32" r="30" fill="url(#inlove-grad)" />
-      <circle cx="32" cy="32" r="26.5" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.8" />
-      <path
-        d="M32 49.5c-.6 0-1.2-.2-1.7-.6C20 41.2 14 34.4 14 26.6 14 20.6 18.6 16 24.4 16c3.2 0 6 1.5 7.6 3.9 1.6-2.4 4.4-3.9 7.6-3.9C45.4 16 50 20.6 50 26.6c0 7.8-6 14.6-16.3 22.3-.5.4-1.1.6-1.7.6Z"
-        fill="#ffffff"
-      />
-      {/* Video camera inside left lobe */}
-      <rect x="19" y="23.5" width="8.5" height="6.2" rx="1.4" fill="#f13f79" />
-      <path d="M27.8 25.4 31 23.6v6l-3.2-1.8Z" fill="#f13f79" />
-      {/* Chat bubble badge on bottom-right */}
-      <circle cx="40.5" cy="37.5" r="8.2" fill="#f13f79" />
-      <circle cx="40.5" cy="37.5" r="6.4" fill="#ffffff" />
-      <circle cx="38.5" cy="37.5" r="1.2" fill="#f13f79" />
-      <circle cx="42.5" cy="37.5" r="1.2" fill="#f13f79" />
+      <rect width="64" height="64" fill="currentColor" mask="url(#inlove-mono-mask)" />
     </svg>
   );
 }

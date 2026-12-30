@@ -13,6 +13,7 @@ import { ProfileEditorPage } from '../pages/ProfileEditorPage.jsx';
 import { EducationManagerPage } from '../pages/EducationManagerPage.jsx';
 import { ExperienceManagerPage } from '../pages/ExperienceManagerPage.jsx';
 import { SkillsManagerPage } from '../pages/SkillsManagerPage.jsx';
+import { CertificatesManagerPage } from '../pages/CertificatesManagerPage.jsx';
 import { ProjectsManagerPage } from '../pages/ProjectsManagerPage.jsx';
 import { ResumeBuilderPage } from '../pages/ResumeBuilderPage.jsx';
 import { ThemesPage } from '../pages/ThemesPage.jsx';
@@ -44,6 +45,7 @@ export function AppRoutes() {
           <Route path="education" element={<EducationManagerPage />} />
           <Route path="experience" element={<ExperienceManagerPage />} />
           <Route path="skills" element={<SkillsManagerPage />} />
+          <Route path="certificates" element={<CertificatesManagerPage />} />
           <Route path="projects" element={<ProjectsManagerPage />} />
           <Route path="resumes" element={<ResumeBuilderPage />} />
           <Route path="themes" element={<ThemesPage />} />

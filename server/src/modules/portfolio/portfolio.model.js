@@ -1,6 +1,14 @@
 import mongoose from 'mongoose';
 
-export const PORTFOLIO_SECTIONS = ['about', 'experience', 'education', 'skills', 'projects', 'contact'];
+export const PORTFOLIO_SECTIONS = [
+  'about',
+  'experience',
+  'education',
+  'skills',
+  'certificates',
+  'projects',
+  'contact',
+];
 
 const portfolioSchema = new mongoose.Schema(
   {
@@ -38,6 +46,7 @@ const portfolioSchema = new mongoose.Schema(
         'rpg-quest',
         'streaming',
         'blueprint',
+        'aurora-orbit',
       ],
       default: 'modern',
     },
@@ -62,6 +71,7 @@ const portfolioSchema = new mongoose.Schema(
         experience: { type: Boolean, default: true },
         education: { type: Boolean, default: true },
         skills: { type: Boolean, default: true },
+        certificates: { type: Boolean, default: true },
         projects: { type: Boolean, default: true },
         contact: { type: Boolean, default: true },
       },

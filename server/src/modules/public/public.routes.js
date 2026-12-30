@@ -13,6 +13,7 @@ import { Portfolio } from '../portfolio/portfolio.model.js';
 import { Education } from '../education/education.model.js';
 import { Experience } from '../experience/experience.model.js';
 import { Skill } from '../skills/skill.model.js';
+import { Certificate } from '../certificates/certificate.model.js';
 import { Project } from '../projects/project.model.js';
 import { recordViewEvent } from '../analytics/analytics.service.js';
 import { submitPublicContactMessage } from '../contact/contact.service.js';
@@ -54,10 +55,11 @@ router.get(
       throw new ApiError(404, 'Portfolio is not published');
     }
 
-    const [education, experience, skills, projects] = await Promise.all([
+    const [education, experience, skills, certificates, projects] = await Promise.all([
       Education.find({ user: profile.user }).sort({ startDate: -1 }),
       Experience.find({ user: profile.user }).sort({ startDate: -1 }),
       Skill.find({ user: profile.user }).sort({ displayOrder: 1, createdAt: 1 }),
+      Certificate.find({ user: profile.user }).sort({ issueDate: -1 }),
       Project.find({ user: profile.user, visibility: 'public' }).sort({ isFeatured: -1, createdAt: -1 }),
     ]);
 
@@ -84,6 +86,7 @@ router.get(
         education: education.map((e) => e.toJSON()),
         experience: experience.map((e) => e.toJSON()),
         skills: skills.map((s) => s.toJSON()),
+        certificates: certificates.map((c) => c.toJSON()),
         projects: projects.map((p) => p.toJSON()),
       },
     });

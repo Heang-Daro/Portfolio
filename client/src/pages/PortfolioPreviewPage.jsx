@@ -3,6 +3,7 @@ import { ExternalLink, FileText, Globe, Lock, Monitor, Save, Smartphone, Tablet,
 import { profileService } from '../services/profileService.js';
 import { portfolioService } from '../services/portfolioService.js';
 import {
+  certificatesService,
   educationService,
   experienceService,
   projectsService,
@@ -29,15 +30,17 @@ export function PortfolioPreviewPage() {
       educationService.list({ limit: 50 }),
       experienceService.list({ limit: 50 }),
       skillsService.list({ limit: 100 }),
+      certificatesService.list({ limit: 50 }),
       projectsService.list({ limit: 50 }),
     ])
-      .then(([profile, portfolio, edu, exp, skills, proj]) => {
+      .then(([profile, portfolio, edu, exp, skills, certs, proj]) => {
         setData({
           profile,
           portfolio,
           education: edu.items,
           experience: exp.items,
           skills: skills.items,
+          certificates: certs.items,
           projects: proj.items.filter((p) => p.visibility !== 'private'),
         });
         setSeoTitle(portfolio.seo?.title || '');
@@ -190,6 +193,7 @@ export function PortfolioPreviewPage() {
             education={data.education}
             experience={data.experience}
             skills={data.skills}
+            certificates={data.certificates}
             projects={data.projects}
             disableReveal
           />

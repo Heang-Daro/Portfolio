@@ -102,6 +102,7 @@ export function ThemePreviewModal({
             education={userContent.education}
             experience={userContent.experience}
             skills={userContent.skills}
+            certificates={userContent.certificates}
             projects={userContent.projects}
             disableReveal
           />

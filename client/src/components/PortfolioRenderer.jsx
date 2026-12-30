@@ -1,3 +1,4 @@
+import { Award, Calendar, ExternalLink } from 'lucide-react';
 import { SOCIAL_META } from './layouts/layoutUtils.jsx';
 import { MinimalLayout } from './layouts/MinimalLayout.jsx';
 import { DeveloperTerminalLayout } from './layouts/DeveloperTerminalLayout.jsx';
@@ -39,6 +40,7 @@ export function PortfolioRenderer({
   education = [],
   experience = [],
   skills = [],
+  certificates = [],
   projects = [],
   contactSection = null,
   onProjectClick = null,
@@ -56,19 +58,29 @@ export function PortfolioRenderer({
     headingFont: 'Plus Jakarta Sans',
     bodyFont: 'Inter',
   };
-  const sectionOrder = portfolio?.themeSettings?.sectionOrder || [
+  const baseOrder = portfolio?.themeSettings?.sectionOrder || [
     'about',
     'experience',
     'education',
     'skills',
+    'certificates',
     'projects',
     'contact',
   ];
+  const sectionOrder =
+    certificates.length > 0 && !baseOrder.includes('certificates')
+      ? [
+          ...baseOrder.slice(0, baseOrder.indexOf('projects') >= 0 ? baseOrder.indexOf('projects') : baseOrder.length),
+          'certificates',
+          ...baseOrder.slice(baseOrder.indexOf('projects') >= 0 ? baseOrder.indexOf('projects') : baseOrder.length),
+        ]
+      : baseOrder;
   const visibility = portfolio?.themeSettings?.sectionVisibility || {
     about: true,
     experience: true,
     education: true,
     skills: true,
+    certificates: true,
     projects: true,
     contact: true,
   };
@@ -78,6 +90,7 @@ export function PortfolioRenderer({
     education,
     experience,
     skills,
+    certificates,
     projects,
     contactSection,
     onProjectClick,
@@ -90,6 +103,7 @@ export function PortfolioRenderer({
     showExp: visibility.experience !== false && experience.length > 0,
     showEdu: visibility.education !== false && education.length > 0,
     showSkills: visibility.skills !== false && skills.length > 0,
+    showCerts: visibility.certificates !== false && certificates.length > 0,
     showProjects: visibility.projects !== false && projects.length > 0,
     showContact: visibility.contact !== false && Boolean(contactSection),
   };
@@ -99,6 +113,76 @@ export function PortfolioRenderer({
   return (
     <div className="ph-portfolio-premium" data-theme={themeSlug}>
       <LayoutComponent {...shared} />
+      {shared.showCerts && themeSlug !== 'aurora-orbit' && (
+        <section
+          className="py-12 px-4 sm:px-6 border-t border-white/10"
+          style={{
+            backgroundColor: colors.background,
+            color: colors.text,
+            fontFamily: `${typography.bodyFont}, system-ui, sans-serif`,
+          }}
+        >
+          <div className="max-w-5xl mx-auto space-y-6">
+            <div className="flex items-center gap-2.5">
+              <Award className="h-5 w-5" style={{ color: colors.accent }} />
+              <h2
+                className="text-2xl font-bold"
+                style={{ fontFamily: `${typography.headingFont}, system-ui, sans-serif` }}
+              >
+                Certificates
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {certificates.map((cert) => (
+                <article
+                  key={cert._id}
+                  className="rounded-2xl border border-white/10 overflow-hidden flex flex-col justify-between"
+                  style={{ backgroundColor: colors.surface }}
+                >
+                  <div>
+                    {cert.imageUrl && (
+                      <div className="aspect-[4/3] bg-white p-2">
+                        <img
+                          src={cert.imageUrl}
+                          alt={cert.title}
+                          className="h-full w-full object-contain rounded"
+                        />
+                      </div>
+                    )}
+                    <div className="p-4 space-y-2">
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        style={{ backgroundColor: `${colors.primary}22`, color: colors.accent }}
+                      >
+                        {cert.issuer}
+                      </span>
+                      <h3 className="font-bold text-base">{cert.title}</h3>
+                      {cert.description && <p className="text-xs opacity-75 line-clamp-2">{cert.description}</p>}
+                    </div>
+                  </div>
+                  <div className="px-4 py-3 border-t border-white/10 flex items-center justify-between text-xs opacity-75">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {cert.issueDate ? new Date(cert.issueDate).toLocaleDateString() : ''}
+                    </span>
+                    {cert.credentialUrl && (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-medium"
+                        style={{ color: colors.accent }}
+                      >
+                        Verify <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -52,18 +52,20 @@ export function AuroraOrbitLayout({
   education,
   experience,
   skills,
+  certificates = [],
   projects,
   contactSection,
   onProjectClick,
   disableReveal = false,
   colors,
   typography,
-  sectionOrder = ['about', 'experience', 'education', 'skills', 'projects', 'contact'],
+  sectionOrder = ['about', 'experience', 'education', 'skills', 'certificates', 'projects', 'contact'],
   activeSocials = [],
   showAbout,
   showExp,
   showEdu,
   showSkills,
+  showCerts,
   showProjects,
   showContact,
 }) {
@@ -90,6 +92,7 @@ export function AuroraOrbitLayout({
     showSkills && { id: 'aurora-skills', label: 'Skills' },
     showExp && { id: 'aurora-experience', label: 'Experience' },
     showEdu && { id: 'aurora-education', label: 'Education' },
+    showCerts && { id: 'aurora-certificates', label: 'Certificates' },
     showProjects && { id: 'aurora-projects', label: 'Projects' },
     showContact && { id: 'aurora-contact', label: 'Contact' },
   ].filter(Boolean);
@@ -488,6 +491,90 @@ export function AuroraOrbitLayout({
                     </div>
                   </div>
                 </div>
+              ))}
+            </div>
+          </section>
+        </RevealOnScroll>
+      );
+    }
+
+    if (key === 'certificates' && showCerts) {
+      return (
+        <RevealOnScroll key="certificates" disabled={disableReveal}>
+          <section id="aurora-certificates" className="py-12 space-y-8">
+            <div className="text-center space-y-2">
+              <h2
+                className="text-3xl sm:text-4xl font-bold"
+                style={{ fontFamily: `${typography.headingFont}, system-ui, sans-serif`, ...gradientTextStyle }}
+              >
+                Certificates
+              </h2>
+              <p className="text-sm opacity-70">Credentials and certificates earned</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {certificates.map((cert) => (
+                <article
+                  key={cert._id}
+                  className="rounded-2xl border overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-1"
+                  style={glassStyle}
+                >
+                  <div>
+                    <div
+                      className="h-1 w-full"
+                      style={{
+                        background: `linear-gradient(to right, ${colors.primary}, ${colors.accent}, #6366f1)`,
+                      }}
+                    />
+                    {cert.imageUrl && (
+                      <div className="aspect-[4/3] bg-white p-2 border-b border-white/10">
+                        <img
+                          src={cert.imageUrl}
+                          alt={cert.title}
+                          className="h-full w-full object-contain rounded"
+                        />
+                      </div>
+                    )}
+                    <div className="p-5 space-y-2.5">
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                        style={{
+                          backgroundColor: `${colors.primary}1a`,
+                          borderColor: `${colors.primary}38`,
+                          color: colors.accent,
+                        }}
+                      >
+                        <Award className="h-3.5 w-3.5" />
+                        {cert.issuer}
+                      </span>
+                      <h3 className="text-base font-bold line-clamp-2">{cert.title}</h3>
+                      {cert.description && (
+                        <p className="text-xs opacity-70 leading-relaxed line-clamp-3">{cert.description}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className="px-5 py-3 border-t flex items-center justify-between text-xs opacity-75"
+                    style={{ borderColor: subtleBorder }}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" style={{ color: colors.accent }} />
+                      {cert.issueDate ? new Date(cert.issueDate).toLocaleDateString() : ''}
+                    </span>
+                    {cert.credentialUrl && (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold hover:opacity-80"
+                        style={{ color: colors.accent }}
+                      >
+                        Verify <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </article>
               ))}
             </div>
           </section>

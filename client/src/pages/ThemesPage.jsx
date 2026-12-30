@@ -4,6 +4,7 @@ import { Check, Eye, Palette, Search } from 'lucide-react';
 import { portfolioService } from '../services/portfolioService.js';
 import { profileService } from '../services/profileService.js';
 import {
+  certificatesService,
   educationService,
   experienceService,
   projectsService,
@@ -36,9 +37,10 @@ export function ThemesPage() {
       educationService.list({ limit: 50 }),
       experienceService.list({ limit: 50 }),
       skillsService.list({ limit: 100 }),
+      certificatesService.list({ limit: 50 }),
       projectsService.list({ limit: 50 }),
     ])
-      .then(([themeList, myPortfolio, profile, edu, exp, skills, proj]) => {
+      .then(([themeList, myPortfolio, profile, edu, exp, skills, certs, proj]) => {
         setThemes(themeList);
         setPortfolio(myPortfolio);
         setUserContent({
@@ -46,6 +48,7 @@ export function ThemesPage() {
           education: edu.items,
           experience: exp.items,
           skills: skills.items,
+          certificates: certs.items,
           projects: proj.items.filter((p) => p.visibility !== 'private'),
         });
       })

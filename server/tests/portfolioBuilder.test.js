@@ -132,4 +132,33 @@ describe('Portfolio Builder APIs (Education, Experience, Skills, Projects)', () 
 
     expect(localhostRes.status).toBe(400);
   });
+
+  it('performs CRUD on certificates with ownership isolation', async () => {
+    const tokenA = await createTestUser('certa@example.com', 'certa');
+    const tokenB = await createTestUser('certb@example.com', 'certb');
+
+    const createRes = await request(app)
+      .post('/api/v1/certificates')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        title: 'AWS Solutions Architect',
+        issuer: 'Amazon Web Services',
+        issueDate: '2025-05-01',
+        credentialId: 'AWS-123',
+      });
+    expect(createRes.status).toBe(201);
+    const certId = createRes.body.data.certificate._id;
+
+    const bobDelete = await request(app)
+      .delete(`/api/v1/certificates/${certId}`)
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(bobDelete.status).toBe(404);
+
+    const listRes = await request(app)
+      .get('/api/v1/certificates')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.data.certificates).toHaveLength(1);
+    expect(listRes.body.data.certificates[0].title).toBe('AWS Solutions Architect');
+  });
 });
