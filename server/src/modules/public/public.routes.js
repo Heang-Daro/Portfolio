@@ -233,8 +233,9 @@ export const publicShareMetaHandler = asyncHandler(async (req, res) => {
       `Explore ${profile.fullName}'s projects, skills, and experience on PortfolioHub.`
     : 'Build, customize, and share your developer or designer portfolio on PortfolioHub.';
 
+  const versionTag = isVisible && profile.updatedAt ? new Date(profile.updatedAt).getTime() : 1;
   const imageUrl = isVisible
-    ? `${apiOrigin}/api/v1/public/portfolio/${encodeURIComponent(username)}/og-image`
+    ? `${apiOrigin}/api/v1/public/portfolio/${encodeURIComponent(username)}/og-image?v=2-${versionTag}`
     : `${primaryClientOrigin}/og-default.png`;
 
   const html = `<!doctype html>
@@ -249,6 +250,8 @@ export const publicShareMetaHandler = asyncHandler(async (req, res) => {
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image" content="${escapeHtml(imageUrl)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content="${escapeHtml(targetUrl)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
