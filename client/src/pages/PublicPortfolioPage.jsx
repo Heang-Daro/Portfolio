@@ -8,6 +8,64 @@ import { engagementService } from '../services/engagementService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
 import { PortfolioRenderer } from '../components/PortfolioRenderer.jsx';
+import { getInitials } from '../components/layouts/layoutUtils.jsx';
+
+function setDocumentFavicon(href) {
+  if (!href) return;
+  let link = document.querySelector("link[rel='icon']");
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  link.href = href;
+}
+
+function createCircularFavicon(photoUrl, fullName) {
+  return new Promise((resolve) => {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    if (photoUrl) {
+      const img = new window.Image();
+      if (/^https?:\/\//i.test(photoUrl)) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = () => {
+        try {
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(img, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/png'));
+        } catch {
+          resolve(photoUrl);
+        }
+      };
+      img.onerror = () => resolve(photoUrl);
+      img.src = photoUrl;
+      return;
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, '#22d3ee');
+    grad.addColorStop(1, '#6366f1');
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(getInitials(fullName), size / 2, size / 2 + 1);
+    resolve(canvas.toDataURL('image/png'));
+  });
+}
 
 const contactSchema = z.object({
   senderName: z.string().trim().min(2, 'Please enter your name'),
@@ -37,21 +95,34 @@ export function PublicPortfolioPage() {
   });
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     setErrorMessage('');
     engagementService
       .getPublicPortfolio(username)
       .then((res) => {
+        if (!active) return;
         setData(res);
         document.title =
           res.portfolio?.seo?.title || `${res.profile.fullName} (@${res.profile.username}) — PortfolioHub`;
+        createCircularFavicon(res.profile?.profilePhotoUrl, res.profile?.fullName).then((iconHref) => {
+          if (active) setDocumentFavicon(iconHref);
+        });
       })
       .catch((err) => {
+        if (!active) return;
         setErrorMessage(
           getApiErrorMessage(err, 'This portfolio does not exist or is currently set to draft.'),
         );
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      setDocumentFavicon('/favicon.svg');
+    };
   }, [username]);
 
   async function onSubmitContact(values) {
