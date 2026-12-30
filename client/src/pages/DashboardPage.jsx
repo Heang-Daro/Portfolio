@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { User, FolderKanban, FileText, Palette, Eye, BarChart3, ArrowUpRight } from 'lucide-react';
+import { User, FolderKanban, FileText, Palette, Eye, BarChart3, ArrowUpRight, Copy } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
+import { useToastStore } from '../stores/toastStore.js';
+import { getShareUrl } from '../utils/shareUrl.js';
 import { Badge, Button, Card, PageHeader } from '../components/ui/index.js';
 
 const quickCards = [
@@ -14,6 +16,7 @@ const quickCards = [
 
 export function DashboardPage() {
   const { profile } = useAuthStore();
+  const { addToast } = useToastStore();
 
   return (
     <div className="space-y-8">
@@ -38,9 +41,21 @@ export function DashboardPage() {
             <Badge variant="accent">Public Handle</Badge>
             <span className="text-sm font-mono text-slate-200 truncate">/@{profile.username}</span>
           </div>
-          <Link to="/dashboard/themes" className="text-xs font-medium text-indigo-400 hover:text-indigo-300">
-            Browse 14 Templates →
-          </Link>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                navigator.clipboard.writeText(getShareUrl(profile.username));
+                addToast({ type: 'success', message: 'Share link with preview copied' });
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy Share Link
+            </Button>
+            <Link to="/dashboard/themes" className="text-xs font-medium text-indigo-400 hover:text-indigo-300">
+              Browse 14 Templates →
+            </Link>
+          </div>
         </Card>
       )}
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from '../../config/env.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
+import { generatePortfolioOgPng } from '../../utils/ogImage.js';
 import { sendSuccess } from '../../utils/ApiResponse.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { validate } from '../../middleware/validate.js';
@@ -181,30 +182,24 @@ router.get(
       return sendDefaultOgImage(res);
     }
 
-    const photo = String(profile.profilePhotoUrl || '').trim();
-    const dataUriMatch = photo.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
-    if (dataUriMatch) {
-      const buffer = Buffer.from(dataUriMatch[2], 'base64');
-      res.setHeader('Content-Type', dataUriMatch[1].toLowerCase());
-      res.setHeader('Cache-Control', 'public, max-age=300');
-      return res.send(buffer);
-    }
+    const [projectCount, skillCount, certCount] = await Promise.all([
+      Project.countDocuments({ user: profile.user, visibility: 'public' }),
+      Skill.countDocuments({ user: profile.user }),
+      Certificate.countDocuments({ user: profile.user }),
+    ]);
 
-    if (/^https?:\/\//i.test(photo)) {
-      return res.redirect(302, photo);
-    }
+    const png = generatePortfolioOgPng({
+      fullName: profile.fullName,
+      username: profile.username,
+      professionalTitle: profile.professionalTitle,
+      projectCount,
+      skillCount,
+      certCount,
+    });
 
-    const featuredProject = await Project.findOne({
-      user: profile.user,
-      visibility: 'public',
-      thumbnailUrl: { $regex: /^https?:\/\//i },
-    }).sort({ isFeatured: -1, createdAt: -1 });
-
-    if (featuredProject?.thumbnailUrl) {
-      return res.redirect(302, featuredProject.thumbnailUrl);
-    }
-
-    return sendDefaultOgImage(res);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.send(png);
   }),
 );
 

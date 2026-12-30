@@ -5,6 +5,7 @@ import { profileService } from '../services/profileService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
 import { getInitials } from '../components/layouts/layoutUtils.jsx';
+import { getShareUrl } from '../utils/shareUrl.js';
 import { Button, Card, FormField, LoadingState, PageHeader } from '../components/ui/index.js';
 
 function loadImage(src) {
@@ -69,20 +70,22 @@ export function QrCodePage() {
       .finally(() => setLoading(false));
   }, [addToast]);
 
+  const shareUrl = getShareUrl(profile?.username || qr?.username) || qr?.publicUrl || '';
+
   function copyUrl() {
-    if (!qr?.publicUrl) return;
-    navigator.clipboard.writeText(qr.publicUrl);
-    addToast({ type: 'success', message: 'Portfolio URL copied to clipboard' });
+    if (!shareUrl) return;
+    navigator.clipboard.writeText(shareUrl);
+    addToast({ type: 'success', message: 'Share link copied (includes Telegram/Social preview)' });
   }
 
   async function sharePortfolio() {
-    if (!qr?.publicUrl) return;
+    if (!shareUrl) return;
     if (navigator.share) {
       try {
         await navigator.share({
           title: `${profile?.fullName || 'Portfolio'} — PortfolioHub`,
           text: caption,
-          url: qr.publicUrl,
+          url: shareUrl,
         });
         return;
       } catch (err) {
@@ -321,15 +324,18 @@ export function QrCodePage() {
           </FormField>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-300">Public Portfolio Link</p>
+            <p className="text-xs font-medium text-slate-300">Share Link (Telegram / Social Preview)</p>
             <div className="w-full flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5">
               <span className="text-xs sm:text-sm text-slate-300 truncate flex-1 font-mono">
-                {qr?.publicUrl}
+                {shareUrl}
               </span>
               <Button variant="ghost" size="sm" onClick={copyUrl}>
                 <Copy className="h-3.5 w-3.5" /> Copy
               </Button>
             </div>
+            <p className="text-[11px] text-slate-400">
+              Send this link on Telegram or Messenger so your name, bio, and cover card appear automatically.
+            </p>
           </div>
 
           <div className="space-y-2.5 pt-1">

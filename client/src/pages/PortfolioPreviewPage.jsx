@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, FileText, Globe, Lock, Monitor, Save, Smartphone, Tablet, Type } from 'lucide-react';
+import { Copy, ExternalLink, FileText, Globe, Lock, Monitor, Save, Smartphone, Tablet, Type } from 'lucide-react';
 import { profileService } from '../services/profileService.js';
 import { portfolioService } from '../services/portfolioService.js';
 import {
@@ -12,6 +12,7 @@ import {
 import { getApiErrorMessage } from '../services/api.js';
 import { useToastStore } from '../stores/toastStore.js';
 import { PortfolioRenderer } from '../components/PortfolioRenderer.jsx';
+import { getShareUrl } from '../utils/shareUrl.js';
 import { Badge, Button, Card, LoadingState, PageHeader } from '../components/ui/index.js';
 
 export function PortfolioPreviewPage() {
@@ -111,11 +112,23 @@ export function PortfolioPreviewPage() {
               <Lock className="h-4 w-4" /> Draft
             </Button>
             {status !== 'draft' && (
-              <a href={publicPath} target="_blank" rel="noreferrer">
-                <Button variant="secondary" size="sm">
-                  Open Live <ExternalLink className="h-4 w-4" />
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    navigator.clipboard.writeText(getShareUrl(data.profile.username));
+                    addToast({ type: 'success', message: 'Share link with preview copied' });
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy Share Link
                 </Button>
-              </a>
+                <a href={publicPath} target="_blank" rel="noreferrer">
+                  <Button variant="secondary" size="sm">
+                    Open Live <ExternalLink className="h-4 w-4" />
+                  </Button>
+                </a>
+              </>
             )}
           </div>
         }
