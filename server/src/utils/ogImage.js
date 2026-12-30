@@ -1,4 +1,6 @@
 import zlib from 'node:zlib';
+import { PNG } from 'pngjs';
+import jpeg from 'jpeg-js';
 
 const W = 1200;
 const H = 630;
@@ -90,15 +92,59 @@ function sanitizeAscii(text, maxLen) {
   return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 3).trim()}...` : cleaned;
 }
 
-export function generatePortfolioOgPng({
+function decodeImageBuffer(buf) {
+  if (!buf || buf.length < 8) return null;
+  // PNG signature: 89 50 4E 47
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    const decoded = PNG.sync.read(buf);
+    return { width: decoded.width, height: decoded.height, data: decoded.data };
+  }
+  // JPEG signature: FF D8
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    const decoded = jpeg.decode(buf, { useTArray: true });
+    return { width: decoded.width, height: decoded.height, data: decoded.data };
+  }
+  return null;
+}
+
+async function loadAvatarPixels(photoUrl) {
+  const raw = String(photoUrl || '').trim();
+  if (!raw) return null;
+
+  try {
+    const dataMatch = raw.match(/^data:image\/(?:png|jpeg|jpg);base64,([A-Za-z0-9+/=]+)$/i);
+    if (dataMatch) {
+      return decodeImageBuffer(Buffer.from(dataMatch[1], 'base64'));
+    }
+
+    if (/^https?:\/\//i.test(raw)) {
+      const parsed = new URL(raw);
+      if (['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(parsed.hostname)) {
+        return null;
+      }
+      const res = await fetch(raw, { signal: AbortSignal.timeout(3000) });
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      if (arr.byteLength > 3 * 1024 * 1024) return null;
+      return decodeImageBuffer(Buffer.from(arr));
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export async function generatePortfolioOgPng({
   fullName = 'Portfolio Owner',
   username = 'portfolio',
   professionalTitle = 'Developer & Creator',
+  profilePhotoUrl = '',
   projectCount = 0,
   skillCount = 0,
   certCount = 0,
 }) {
   const raw = Buffer.alloc(H * (1 + W * 4));
+  const avatar = await loadAvatarPixels(profilePhotoUrl);
 
   function setPixel(x, y, r, g, b, a = 255) {
     if (x < 0 || x >= W || y < 0 || y >= H) return;
@@ -149,32 +195,35 @@ export function generatePortfolioOgPng({
     }
   }
 
+  // Obsidian background with aurora glows
   for (let y = 0; y < H; y++) {
     raw[y * (1 + W * 4)] = 0;
     for (let x = 0; x < W; x++) {
       const d1 = Math.hypot(x - 220, y - 130);
-      const d2 = Math.hypot(x - 980, y - 500);
+      const d2 = Math.hypot(x - 940, y - 315);
       const g1 = Math.max(0, 1 - d1 / 460);
-      const g2 = Math.max(0, 1 - d2 / 480);
+      const g2 = Math.max(0, 1 - d2 / 420);
       const idx = y * (1 + W * 4) + 1 + x * 4;
-      raw[idx] = clamp(9 + g1 * 34 + g2 * 22);
-      raw[idx + 1] = clamp(10 + g1 * 72 + g2 * 96);
-      raw[idx + 2] = clamp(16 + g1 * 140 + g2 * 135);
+      raw[idx] = clamp(9 + g1 * 34 + g2 * 26);
+      raw[idx + 1] = clamp(10 + g1 * 72 + g2 * 92);
+      raw[idx + 2] = clamp(16 + g1 * 140 + g2 * 145);
       raw[idx + 3] = 255;
     }
   }
 
-  drawRoundedRect(72, 72, 1056, 486, 28, [20, 23, 34, 230], [103, 217, 245, 75]);
+  // Glass card
+  drawRoundedRect(64, 68, 1072, 494, 28, [20, 23, 34, 232], [103, 217, 245, 75]);
 
-  const handleLabel = sanitizeAscii(`@${username}`, 26) || '@PORTFOLIO';
-  const handlePillW = Math.max(190, handleLabel.length * 18 + 48);
-  drawRoundedRect(132, 136, handlePillW, 42, 21, [59, 130, 246, 55], [56, 189, 248, 135]);
-  drawText(handleLabel, 156, 147, 3, () => [103, 232, 249]);
+  // Left side: Handle, Name, Title, Stats
+  const handleLabel = sanitizeAscii(`@${username}`, 24) || '@PORTFOLIO';
+  const handlePillW = Math.max(180, handleLabel.length * 18 + 44);
+  drawRoundedRect(116, 134, handlePillW, 42, 21, [59, 130, 246, 55], [56, 189, 248, 135]);
+  drawText(handleLabel, 138, 145, 3, () => [103, 232, 249]);
 
-  const nameLabel = sanitizeAscii(fullName, 16) || 'PORTFOLIO';
-  const nameScale = nameLabel.length > 12 ? 9 : 11;
-  drawText(nameLabel, 132, 224, nameScale, (px) => {
-    const t = Math.max(0, Math.min(1, (px - 132) / 760));
+  const nameLabel = sanitizeAscii(fullName, 14) || 'PORTFOLIO';
+  const nameScale = nameLabel.length > 10 ? 8 : 10;
+  drawText(nameLabel, 116, 224, nameScale, (px) => {
+    const t = Math.max(0, Math.min(1, (px - 116) / 600));
     return [
       clamp(103 + (165 - 103) * t),
       clamp(232 + (180 - 232) * t),
@@ -182,8 +231,8 @@ export function generatePortfolioOgPng({
     ];
   });
 
-  const titleLabel = sanitizeAscii(professionalTitle || 'PORTFOLIO SHOWCASE', 32);
-  drawText(titleLabel, 132, 348, 4, () => [203, 213, 225]);
+  const titleLabel = sanitizeAscii(professionalTitle || 'PORTFOLIO SHOWCASE', 26);
+  drawText(titleLabel, 116, 338, 3, () => [203, 213, 225]);
 
   const badges = [
     { label: `${projectCount} PROJECTS`, fill: [34, 211, 238, 45], border: [34, 211, 238, 120], text: [165, 243, 252] },
@@ -191,12 +240,62 @@ export function generatePortfolioOgPng({
     { label: `${certCount} CERTS`, fill: [16, 185, 129, 45], border: [52, 211, 153, 120], text: [167, 243, 208] },
   ];
 
-  let bx = 132;
+  let bx = 116;
   for (const b of badges) {
-    const bw = b.label.length * 18 + 44;
-    drawRoundedRect(bx, 434, bw, 44, 22, b.fill, b.border);
-    drawText(b.label, bx + 22, 446, 3, () => b.text);
-    bx += bw + 18;
+    const bw = b.label.length * 15 + 36;
+    drawRoundedRect(bx, 434, bw, 42, 21, b.fill, b.border);
+    drawText(b.label, bx + 18, 446, 2, () => b.text);
+    bx += bw + 14;
+  }
+
+  // Right side: Circular Avatar with cyan-indigo gradient ring
+  const cx = 928;
+  const cy = 315;
+  const innerR = 128;
+  const ringR = 136;
+
+  for (let y = cy - ringR - 2; y <= cy + ringR + 2; y++) {
+    for (let x = cx - ringR - 2; x <= cx + ringR + 2; x++) {
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist <= ringR && dist >= innerR) {
+        const t = Math.max(0, Math.min(1, (x - (cx - ringR)) / (ringR * 2)));
+        const r = clamp(34 + (99 - 34) * t);
+        const g = clamp(211 + (102 - 211) * t);
+        const b = clamp(238 + (241 - 238) * t);
+        setPixel(x, y, r, g, b, 255);
+      } else if (dist < innerR) {
+        if (avatar) {
+          // Center-square crop mapping
+          const srcSide = Math.min(avatar.width, avatar.height);
+          const srcX0 = (avatar.width - srcSide) / 2;
+          const srcY0 = (avatar.height - srcSide) / 2;
+          const u = (x - (cx - innerR)) / (innerR * 2);
+          const v = (y - (cy - innerR)) / (innerR * 2);
+          const sx = Math.min(avatar.width - 1, Math.max(0, Math.floor(srcX0 + u * srcSide)));
+          const sy = Math.min(avatar.height - 1, Math.max(0, Math.floor(srcY0 + v * srcSide)));
+          const sIdx = (sy * avatar.width + sx) * 4;
+          setPixel(x, y, avatar.data[sIdx], avatar.data[sIdx + 1], avatar.data[sIdx + 2], avatar.data[sIdx + 3]);
+        } else {
+          setPixel(x, y, 24, 30, 48, 255);
+        }
+      }
+    }
+  }
+
+  if (!avatar) {
+    const initials = sanitizeAscii(
+      String(fullName || 'PH')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2) || 'PH',
+      2,
+    );
+    const scale = 12;
+    const textW = initials.length * 6 * scale - scale;
+    const textH = 7 * scale;
+    drawText(initials, Math.round(cx - textW / 2), Math.round(cy - textH / 2), scale, () => [103, 232, 249]);
   }
 
   const ihdr = Buffer.alloc(13);

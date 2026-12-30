@@ -188,10 +188,11 @@ router.get(
       Certificate.countDocuments({ user: profile.user }),
     ]);
 
-    const png = generatePortfolioOgPng({
+    const png = await generatePortfolioOgPng({
       fullName: profile.fullName,
       username: profile.username,
       professionalTitle: profile.professionalTitle,
+      profilePhotoUrl: profile.profilePhotoUrl,
       projectCount,
       skillCount,
       certCount,
