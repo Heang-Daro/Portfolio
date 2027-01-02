@@ -85,7 +85,7 @@ The server validates these at startup and exits if any are invalid.
 | `JWT_REFRESH_SECRET` | Development value | Signs refresh tokens. Required in production, at least 32 characters. Use a different value from the access secret. |
 | `JWT_ACCESS_EXPIRES_IN` | `15m` | Access token lifetime |
 | `JWT_REFRESH_EXPIRES_IN` | `7d` | Refresh token lifetime |
-| `GOOGLE_CLIENT_ID` | Empty | Google OAuth client ID that `POST /auth/google` accepts tokens for. Set it in production: when it is empty, the token's audience is not checked. |
+| `GOOGLE_CLIENT_ID` | Empty | Google OAuth client ID that `POST /auth/google` accepts tokens for. Always set it before using Google sign-in. |
 | `GOOGLE_CLIENT_SECRET` | Empty | Not used yet |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Empty | Store uploaded profile photos in Cloudinary. Unless all three are set, photos are stored in MongoDB. |
 
