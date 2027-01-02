@@ -47,6 +47,14 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'streaming',
       'blueprint',
       'aurora-orbit',
+      'swiss-grid',
+      'synthwave',
+      'luxe-serif',
+      'scrapbook',
+      'comic-pop',
+      'botanical',
+      'cyber-hud',
+      'zen-ink',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 
