@@ -10,7 +10,7 @@
 - `JWT_REFRESH_SECRET` — Minimum 32-character random secret (distinct from access secret)
 - `JWT_ACCESS_EXPIRES_IN=15m`
 - `JWT_REFRESH_EXPIRES_IN=7d`
-- `GOOGLE_CLIENT_ID` — Google OAuth 2.0 Client ID (optional)
+- `GOOGLE_CLIENT_ID` — Google OAuth 2.0 Client ID. Required for Google sign-in: the server only accepts Google tokens issued for this client ID. If it is empty, the server still starts and email/password sign-in works, but `POST /api/v1/auth/google` refuses every request with `503`.
 
 ## Build & Start
 

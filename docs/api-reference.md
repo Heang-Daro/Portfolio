@@ -8,7 +8,7 @@ Base URL: `/api/v1`
 ## Authentication
 - `POST /auth/register` — Register user, create initial profile, set HttpOnly refresh cookie.
 - `POST /auth/login` — Authenticate with email & password (lockout after 5 failed attempts).
-- `POST /auth/google` — Verify Google ID token server-side and sign in.
+- `POST /auth/google` — Verify Google ID token server-side and sign in. Returns `401` if the token was not issued for `GOOGLE_CLIENT_ID`, and `503` if `GOOGLE_CLIENT_ID` is not configured.
 - `POST /auth/refresh` — Rotate refresh token and detect token reuse.
 - `POST /auth/logout` — Revoke current refresh token session.
 - `POST /auth/logout-all` — Revoke all active sessions for current user.
