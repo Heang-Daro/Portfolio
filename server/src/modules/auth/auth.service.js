@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { generateRandomToken, generateUuid, hashToken, parseDurationToMs } from '../../utils/crypto.js';
+import { sendEmail, sendEmailInBackground } from '../../utils/mailer.js';
+import { passwordResetEmail, verificationEmail } from './auth.emails.js';
 import { User } from './user.model.js';
 import { RefreshToken } from './refreshToken.model.js';
 import { UserProfile } from '../profile/profile.model.js';
@@ -10,6 +12,8 @@ import { UserProfile } from '../profile/profile.model.js';
 const BCRYPT_ROUNDS = env.NODE_ENV === 'test' ? 6 : 12;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
 function signAccessToken(user) {
   return jwt.sign(
@@ -128,7 +132,7 @@ export async function registerUser({ fullName, email, password, username }, meta
     passwordHash,
     authProvider: 'local',
     emailVerificationTokenHash: hashToken(verificationToken),
-    emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    emailVerificationExpiresAt: new Date(Date.now() + VERIFICATION_TTL_MS),
   });
 
   const profile = await UserProfile.create({
@@ -138,6 +142,8 @@ export async function registerUser({ fullName, email, password, username }, meta
   });
 
   const { accessToken, refreshToken } = await createTokenSession({ user, metadata });
+
+  sendEmailInBackground('verification', verificationEmail({ to: email, token: verificationToken }));
 
   return {
     user: user.toJSON(),
@@ -302,15 +308,23 @@ export async function logoutAllSessions(userId) {
 }
 
 export async function requestPasswordReset(email) {
-  const user = await User.findOne({ email });
+  // Do the same work whether or not the account exists, and do not wait for the email,
+  // so neither the response nor its timing reveals which addresses are registered.
+  const resetToken = generateRandomToken(32);
+  const user = await User.findOneAndUpdate(
+    { email },
+    {
+      $set: {
+        passwordResetTokenHash: hashToken(resetToken),
+        passwordResetExpiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
+      },
+    },
+  );
   if (!user) {
     return { resetToken: undefined };
   }
 
-  const resetToken = generateRandomToken(32);
-  user.passwordResetTokenHash = hashToken(resetToken);
-  user.passwordResetExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
-  await user.save();
+  sendEmailInBackground('password-reset', passwordResetEmail({ to: user.email, token: resetToken }));
 
   return {
     resetToken: env.NODE_ENV === 'production' ? undefined : resetToken,
@@ -336,6 +350,27 @@ export async function resetPassword({ token, password }) {
   await user.save();
 
   await logoutAllSessions(user._id);
+}
+
+export async function resendVerificationEmail(userId) {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+  if (user.isEmailVerified) {
+    throw new ApiError(409, 'Email is already verified');
+  }
+
+  const token = generateRandomToken(32);
+  user.emailVerificationTokenHash = hashToken(token);
+  user.emailVerificationExpiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+  await user.save();
+
+  // The caller is signed in to this account, so reporting a failure reveals nothing.
+  const sent = await sendEmail('verification', verificationEmail({ to: user.email, token }));
+  if (!sent) {
+    throw new ApiError(503, 'We could not send the verification email. Please try again later.');
+  }
 }
 
 export async function verifyEmail(token) {

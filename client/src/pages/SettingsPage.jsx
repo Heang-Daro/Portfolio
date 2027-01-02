@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut, MailCheck, ShieldCheck } from 'lucide-react';
 import { authService } from '../services/authService.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -9,6 +9,7 @@ import { Button, Card, PageHeader } from '../components/ui/index.js';
 
 export function SettingsPage() {
   const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
   const { user, clearSession } = useAuthStore();
   const { addToast } = useToastStore();
   const navigate = useNavigate();
@@ -24,6 +25,18 @@ export function SettingsPage() {
       addToast({ type: 'error', message: getApiErrorMessage(err) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setSending(true);
+    try {
+      await authService.resendVerification();
+      addToast({ type: 'success', message: 'Verification email sent. Check your inbox.' });
+    } catch (err) {
+      addToast({ type: 'error', message: getApiErrorMessage(err) });
+    } finally {
+      setSending(false);
     }
   }
 
@@ -50,6 +63,12 @@ export function SettingsPage() {
             <span className="text-slate-400">Email Verified:</span> {user?.isEmailVerified ? 'Yes' : 'Pending'}
           </p>
         </div>
+        {user && !user.isEmailVerified && (
+          <Button variant="secondary" loading={sending} onClick={handleResendVerification}>
+            <MailCheck className="h-4 w-4" />
+            Resend verification email
+          </Button>
+        )}
       </Card>
 
       <Card className="border-rose-500/30 bg-rose-950/20 space-y-3">

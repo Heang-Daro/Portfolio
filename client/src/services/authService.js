@@ -27,6 +27,14 @@ export const authService = {
     const res = await api.post('/auth/reset-password', payload);
     return res.data;
   },
+  async verifyEmail(token) {
+    const res = await api.post('/auth/verify-email', { token });
+    return res.data.data;
+  },
+  async resendVerification() {
+    const res = await api.post('/auth/resend-verification');
+    return res.data;
+  },
   async me() {
     const res = await api.get('/auth/me');
     return res.data.data;

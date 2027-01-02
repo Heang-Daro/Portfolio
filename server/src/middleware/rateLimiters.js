@@ -14,6 +14,18 @@ export const authLimiter = rateLimit({
   },
 });
 
+// Tighter than authLimiter because each request can send an email to someone's inbox.
+export const emailLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isTest ? 200 : 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many email requests. Please try again later.',
+  },
+});
+
 export const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isTest ? 100 : 10,

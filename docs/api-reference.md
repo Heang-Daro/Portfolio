@@ -6,15 +6,16 @@ Base URL: `/api/v1`
 - `GET /health` — API and MongoDB connection status.
 
 ## Authentication
-- `POST /auth/register` — Register user, create initial profile, set HttpOnly refresh cookie.
+- `POST /auth/register` — Register user, create initial profile, set HttpOnly refresh cookie, and email a verification link.
 - `POST /auth/login` — Authenticate with email & password (lockout after 5 failed attempts).
 - `POST /auth/google` — Verify Google ID token server-side and sign in.
 - `POST /auth/refresh` — Rotate refresh token and detect token reuse.
 - `POST /auth/logout` — Revoke current refresh token session.
 - `POST /auth/logout-all` — Revoke all active sessions for current user.
-- `POST /auth/forgot-password` — Request password reset token.
+- `POST /auth/forgot-password` — Email a password reset link. The response is the same whether or not the account exists. Limited to 5 requests per 15 minutes.
 - `POST /auth/reset-password` — Reset password and revoke all sessions.
 - `POST /auth/verify-email` — Verify email address token.
+- `POST /auth/resend-verification` — Email a new verification link to the signed-in user (`409` if already verified, `503` if sending fails). Limited to 5 requests per 15 minutes.
 - `GET /auth/me` — Fetch authenticated user and profile.
 
 ## Profile

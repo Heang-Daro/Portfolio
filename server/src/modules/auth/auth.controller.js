@@ -116,6 +116,13 @@ export const resetPassword = asyncHandler(async (req, res) => {
   });
 });
 
+export const resendVerification = asyncHandler(async (req, res) => {
+  await authService.resendVerificationEmail(req.user.id);
+  sendSuccess(res, {
+    message: 'Verification email sent',
+  });
+});
+
 export const verifyEmail = asyncHandler(async (req, res) => {
   const user = await authService.verifyEmail(req.body.token);
   sendSuccess(res, {
