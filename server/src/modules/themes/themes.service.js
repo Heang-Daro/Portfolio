@@ -271,6 +271,78 @@ export const BUILT_IN_THEMES = [
     },
     isActive: true,
   },
+  {
+    slug: 'transit-map',
+    name: 'Transit Map',
+    category: 'Product & Startup',
+    description: 'Your career drawn as a metro network, with sections as interchanges and roles as stops.',
+    defaultColors: {
+      primary: '#d6001c',
+      background: '#f3f5f7',
+      surface: '#ffffff',
+      text: '#14213d',
+      accent: '#0067b8',
+    },
+    defaultTypography: {
+      headingFont: 'Inter',
+      bodyFont: 'Inter',
+    },
+    isActive: true,
+  },
+  {
+    slug: 'vinyl-sleeve',
+    name: 'Vinyl Sleeve',
+    category: 'Musician & Creator',
+    description: 'Record-sleeve cover with a spinning disc, projects as a track list and skills as liner credits.',
+    defaultColors: {
+      primary: '#f0562b',
+      background: '#123a40',
+      surface: '#0c2a2f',
+      text: '#fdf3dc',
+      accent: '#f7c548',
+    },
+    defaultTypography: {
+      headingFont: 'Plus Jakarta Sans',
+      bodyFont: 'DM Sans',
+    },
+    isActive: true,
+  },
+  {
+    slug: 'comic-panels',
+    name: 'Comic Panels',
+    category: 'Illustrator & Artist',
+    description: 'Inked comic page with halftone dots, speech bubbles and a panel for every project.',
+    defaultColors: {
+      primary: '#e0262b',
+      background: '#2f86d6',
+      surface: '#ffffff',
+      text: '#141414',
+      accent: '#ffd23f',
+    },
+    defaultTypography: {
+      headingFont: 'Plus Jakarta Sans',
+      bodyFont: 'DM Sans',
+    },
+    isActive: true,
+  },
+  {
+    slug: 'field-journal',
+    name: 'Field Journal',
+    category: 'Researcher & Writer',
+    description: 'Botanical notebook with a pressed-flower plate, taped photos and dated entries.',
+    defaultColors: {
+      primary: '#2f6b3f',
+      background: '#edf2e8',
+      surface: '#ffffff',
+      text: '#1f2d24',
+      accent: '#b03a66',
+    },
+    defaultTypography: {
+      headingFont: 'Merriweather',
+      bodyFont: 'DM Sans',
+    },
+    isActive: true,
+  },
 ];
 
 export async function ensureDefaultThemes() {

@@ -47,7 +47,7 @@ export function LandingPage() {
         </h1>
         <p className="mt-6 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
           PortfolioHub gives students, developers, designers, and professionals a single platform to showcase projects,
-          generate PDF resumes, switch between 14 templates, and track visitor engagement.
+          generate PDF resumes, switch between 19 templates, and track visitor engagement.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
           <Link to="/register">

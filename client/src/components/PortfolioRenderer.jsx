@@ -15,6 +15,10 @@ import { RpgQuestLayout } from './layouts/RpgQuestLayout.jsx';
 import { StreamingLayout } from './layouts/StreamingLayout.jsx';
 import { BlueprintLayout } from './layouts/BlueprintLayout.jsx';
 import { AuroraOrbitLayout } from './layouts/AuroraOrbitLayout.jsx';
+import { TransitMapLayout } from './layouts/TransitMapLayout.jsx';
+import { VinylSleeveLayout } from './layouts/VinylSleeveLayout.jsx';
+import { ComicPanelsLayout } from './layouts/ComicPanelsLayout.jsx';
+import { FieldJournalLayout } from './layouts/FieldJournalLayout.jsx';
 
 const LAYOUT_COMPONENTS = {
   minimal: MinimalLayout,
@@ -31,8 +35,21 @@ const LAYOUT_COMPONENTS = {
   streaming: StreamingLayout,
   blueprint: BlueprintLayout,
   'aurora-orbit': AuroraOrbitLayout,
+  'transit-map': TransitMapLayout,
+  'vinyl-sleeve': VinylSleeveLayout,
+  'comic-panels': ComicPanelsLayout,
+  'field-journal': FieldJournalLayout,
   modern: ModernSidebarLayout,
 };
+
+// These layouts place certificates themselves, in the order the user chose.
+const LAYOUTS_WITH_CERTIFICATES = new Set([
+  'aurora-orbit',
+  'transit-map',
+  'vinyl-sleeve',
+  'comic-panels',
+  'field-journal',
+]);
 
 export function PortfolioRenderer({
   profile,
@@ -113,7 +130,7 @@ export function PortfolioRenderer({
   return (
     <div className="ph-portfolio-premium" data-theme={themeSlug}>
       <LayoutComponent {...shared} />
-      {shared.showCerts && themeSlug !== 'aurora-orbit' && (
+      {shared.showCerts && !LAYOUTS_WITH_CERTIFICATES.has(themeSlug) && (
         <section
           className="py-12 px-4 sm:px-6 border-t border-white/10"
           style={{

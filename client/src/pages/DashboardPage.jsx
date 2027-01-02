@@ -9,7 +9,7 @@ const quickCards = [
   { to: '/dashboard/profile', title: 'Profile', desc: 'Edit bio, title, social links, and contact visibility', icon: User },
   { to: '/dashboard/projects', title: 'Projects', desc: 'Showcase your featured work with live link previews', icon: FolderKanban },
   { to: '/dashboard/resumes', title: 'Resumes', desc: 'Build and export tailored PDF resumes', icon: FileText },
-  { to: '/dashboard/themes', title: 'Themes', desc: 'Explore 14 layouts and customize colors or fonts', icon: Palette },
+  { to: '/dashboard/themes', title: 'Themes', desc: 'Explore 19 layouts and customize colors or fonts', icon: Palette },
   { to: '/dashboard/preview', title: 'Preview & Publish', desc: 'Preview across devices and publish your URL', icon: Eye },
   { to: '/dashboard/analytics', title: 'Analytics', desc: 'Monitor visitors, referrers, and project clicks', icon: BarChart3 },
 ];
