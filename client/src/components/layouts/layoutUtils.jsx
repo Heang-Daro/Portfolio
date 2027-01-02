@@ -79,3 +79,17 @@ export function getContrastText(hex, fallback = '#0f172a') {
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return luminance > 0.58 ? '#0f172a' : '#f8fafc';
 }
+
+export function formatMonthYear(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+export function formatDateRange(start, end, isCurrent = false) {
+  const from = formatMonthYear(start);
+  const to = isCurrent ? 'Present' : formatMonthYear(end);
+  if (from && to) return `${from} — ${to}`;
+  return from || to;
+}

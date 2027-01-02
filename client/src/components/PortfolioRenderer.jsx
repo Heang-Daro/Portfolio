@@ -15,6 +15,14 @@ import { RpgQuestLayout } from './layouts/RpgQuestLayout.jsx';
 import { StreamingLayout } from './layouts/StreamingLayout.jsx';
 import { BlueprintLayout } from './layouts/BlueprintLayout.jsx';
 import { AuroraOrbitLayout } from './layouts/AuroraOrbitLayout.jsx';
+import { SwissGridLayout } from './layouts/SwissGridLayout.jsx';
+import { SynthwaveLayout } from './layouts/SynthwaveLayout.jsx';
+import { LuxeSerifLayout } from './layouts/LuxeSerifLayout.jsx';
+import { ScrapbookLayout } from './layouts/ScrapbookLayout.jsx';
+import { ComicPopLayout } from './layouts/ComicPopLayout.jsx';
+import { BotanicalLayout } from './layouts/BotanicalLayout.jsx';
+import { CyberHudLayout } from './layouts/CyberHudLayout.jsx';
+import { ZenInkLayout } from './layouts/ZenInkLayout.jsx';
 
 const LAYOUT_COMPONENTS = {
   minimal: MinimalLayout,
@@ -31,6 +39,14 @@ const LAYOUT_COMPONENTS = {
   streaming: StreamingLayout,
   blueprint: BlueprintLayout,
   'aurora-orbit': AuroraOrbitLayout,
+  'swiss-grid': SwissGridLayout,
+  synthwave: SynthwaveLayout,
+  'luxe-serif': LuxeSerifLayout,
+  scrapbook: ScrapbookLayout,
+  'comic-pop': ComicPopLayout,
+  botanical: BotanicalLayout,
+  'cyber-hud': CyberHudLayout,
+  'zen-ink': ZenInkLayout,
   modern: ModernSidebarLayout,
 };
 

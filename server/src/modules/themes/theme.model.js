@@ -16,6 +16,14 @@ const THEME_SLUGS = [
   'streaming',
   'blueprint',
   'aurora-orbit',
+  'swiss-grid',
+  'synthwave',
+  'luxe-serif',
+  'scrapbook',
+  'comic-pop',
+  'botanical',
+  'cyber-hud',
+  'zen-ink',
 ];
 
 const themeSchema = new mongoose.Schema(
