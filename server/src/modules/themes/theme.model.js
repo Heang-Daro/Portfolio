@@ -16,6 +16,10 @@ const THEME_SLUGS = [
   'streaming',
   'blueprint',
   'aurora-orbit',
+  'transit-map',
+  'vinyl-sleeve',
+  'comic-panels',
+  'field-journal',
 ];
 
 const themeSchema = new mongoose.Schema(

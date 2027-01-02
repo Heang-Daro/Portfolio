@@ -41,6 +41,10 @@ export const updatePortfolioThemeSchema = z.object({
       'streaming',
       'blueprint',
       'aurora-orbit',
+      'transit-map',
+      'vinyl-sleeve',
+      'comic-panels',
+      'field-journal',
     ])
     .optional(),
   applyThemeDefaults: z.boolean().optional().default(false),

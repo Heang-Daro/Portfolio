@@ -26,7 +26,7 @@ async function registerUser(email, username) {
 }
 
 describe('Themes, Portfolio Settings & Resume PDF Export', () => {
-  it('lists 4 built-in themes and updates portfolio theme without altering content', async () => {
+  it('lists the built-in themes and updates portfolio theme without altering content', async () => {
     const token = await registerUser('theme@example.com', 'themeuser');
 
     const themesRes = await request(app).get('/api/v1/themes');
@@ -47,6 +47,10 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'streaming',
       'blueprint',
       'aurora-orbit',
+      'transit-map',
+      'vinyl-sleeve',
+      'comic-panels',
+      'field-journal',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 
@@ -71,6 +75,16 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
     expect(patchTheme.body.data.portfolio.themeSlug).toBe('developer');
     expect(patchTheme.body.data.portfolio.themeSettings.colors.accent).toBe('#22c55e');
     expect(patchTheme.body.data.portfolio.themeSettings.sectionVisibility.contact).toBe(false);
+
+    // Every listed theme can be selected
+    for (const theme of themesRes.body.data.themes) {
+      const res = await request(app)
+        .patch('/api/v1/portfolio/theme')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ themeSlug: theme.slug, applyThemeDefaults: true });
+      expect(res.status, theme.slug).toBe(200);
+      expect(res.body.data.portfolio.themeSlug).toBe(theme.slug);
+    }
 
     // Verify skill content is intact
     const skillsRes = await request(app)

@@ -127,7 +127,35 @@
   font-variant-ligatures: none;
 }
 
+/* Lets a layout color the shared contact form button to match its palette */
+.ph-form-tokens form button[type='submit'] {
+  background-color: var(--ph-form-button);
+  color: var(--ph-form-button-text);
+}
+
+.ph-form-tokens form button[type='submit']:hover {
+  filter: brightness(1.1);
+}
+
+.ph-vinyl-spin {
+  animation: ph-vinyl-spin 12s linear infinite;
+}
+
+/* Theme gallery thumbnails stay still */
+.ph-template-preview .ph-vinyl-spin {
+  animation: none;
+}
+
+@keyframes ph-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ph-vinyl-spin {
+    animation: none;
+  }
   .ph-template-preview__overlay,
   .ph-portfolio-premium :where(a, button, article) {
     transition: none !important;
