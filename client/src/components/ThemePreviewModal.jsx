@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
-import { Monitor, Smartphone, Tablet, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Monitor, Smartphone, Sparkles, Tablet, User, X } from 'lucide-react';
 import { PortfolioRenderer } from './PortfolioRenderer.jsx';
 import { Badge, Button } from './ui/index.js';
+import { SAMPLE_CONTENT, isContentSparse } from '../data/samplePortfolio.js';
 
 const DEVICES = [
   { id: 'desktop', label: 'Desktop', icon: Monitor, frameClass: 'w-full max-w-5xl' },
@@ -29,7 +30,32 @@ export function ThemePreviewModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [theme, onClose]);
 
+  const [useSample, setUseSample] = useState(() => isContentSparse(userContent));
+
+  useEffect(() => {
+    setUseSample(isContentSparse(userContent));
+  }, [userContent]);
+
   if (!theme || !userContent) return null;
+
+  const content = useSample ? SAMPLE_CONTENT : userContent;
+  const previewConfig = useSample
+    ? {
+        ...portfolioConfig,
+        themeSettings: {
+          ...portfolioConfig?.themeSettings,
+          sectionVisibility: {
+            about: true,
+            experience: true,
+            education: true,
+            skills: true,
+            certificates: true,
+            projects: true,
+            contact: true,
+          },
+        },
+      }
+    : portfolioConfig;
 
   const activeFrame = DEVICES.find((d) => d.id === device) || DEVICES[0];
 
@@ -48,6 +74,29 @@ export function ThemePreviewModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5" role="group" aria-label="Preview content">
+            {[
+              { id: 'sample', label: 'Sample data', icon: Sparkles, active: useSample },
+              { id: 'mine', label: 'My content', icon: User, active: !useSample },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.active}
+                  onClick={() => setUseSample(item.id === 'sample')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    item.active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5">
             {DEVICES.map((item) => {
               const Icon = item.icon;
@@ -96,18 +145,40 @@ export function ThemePreviewModal({
         <div
           className={`transition-all duration-300 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl h-fit ${activeFrame.frameClass}`}
         >
+          {useSample && (
+            <div className="bg-indigo-600/90 text-white text-xs font-medium text-center px-3 py-1.5">
+              Showing sample content — switch to “My content” to see your own portfolio in this theme.
+            </div>
+          )}
           <PortfolioRenderer
-            profile={userContent.profile}
-            portfolio={portfolioConfig}
-            education={userContent.education}
-            experience={userContent.experience}
-            skills={userContent.skills}
-            certificates={userContent.certificates}
-            projects={userContent.projects}
+            profile={content.profile}
+            portfolio={previewConfig}
+            education={content.education}
+            experience={content.experience}
+            skills={content.skills}
+            certificates={content.certificates}
+            projects={content.projects}
+            contactSection={useSample ? <SampleContactForm /> : null}
             disableReveal
           />
         </div>
       </div>
     </div>
+  );
+}
+
+function SampleContactForm() {
+  const field = 'w-full rounded-lg border border-current/20 bg-transparent px-3 py-2 text-sm opacity-80';
+  return (
+    <form className="space-y-3" onSubmit={(e) => e.preventDefault()} aria-label="Sample contact form">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input className={field} placeholder="Your name" disabled />
+        <input className={field} placeholder="Email address" disabled />
+      </div>
+      <textarea className={field} rows={3} placeholder="Say hello..." disabled />
+      <button type="button" disabled className="rounded-lg px-4 py-2 text-sm font-semibold bg-current/10 opacity-80">
+        Send message
+      </button>
+    </form>
   );
 }
