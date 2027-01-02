@@ -1,0 +1,57 @@
+# Example Nginx site for PortfolioHub. Include it inside the `http` block,
+# e.g. as /etc/nginx/conf.d/portfoliohub.conf, then change server_name, root
+# and the upstream port, and add your TLS settings.
+
+# Apps that build link previews without running JavaScript. Search engines are
+# left out on purpose: they render the app and should index the full portfolio.
+# Keep these names within CRAWLER_UA_RE in
+# server/src/modules/public/public.routes.js: the API redirects any other
+# client back to /@username, which would loop here.
+map $http_user_agent $is_preview_crawler {
+    default 0;
+    "~*(TelegramBot|facebookexternalhit|Facebot|Twitterbot|Discordbot|Slackbot|WhatsApp|LinkedInBot|Embedly|Pinterestbot|Pinterest/0|vkShare|SkypeUriPreview)" 1;
+}
+
+upstream portfoliohub_api {
+    server 127.0.0.1:5000;
+}
+
+server {
+    listen 80;
+    server_name portfoliohub.example;
+    root /var/www/portfoliohub/client/dist;
+
+    # Profile photos can be up to 2 MB.
+    client_max_body_size 3m;
+
+    # The API builds the preview image URL from Host and X-Forwarded-Proto.
+    # If TLS ends at another proxy in front of Nginx, replace $scheme with https.
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+    location /api/ {
+        proxy_pass http://portfoliohub_api;
+    }
+
+    # Public portfolios: preview tags for crawlers, the app for everyone else.
+    location /@ {
+        error_page 418 = @portfolio_preview;
+        if ($is_preview_crawler) {
+            return 418;
+        }
+        add_header Vary User-Agent;
+        try_files /index.html =404;
+    }
+
+    location @portfolio_preview {
+        add_header Vary User-Agent;
+        # Send the decoded path, because Express does not match /%40username.
+        rewrite ^(.*)$ $1 break;
+        proxy_pass http://portfoliohub_api;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}
