@@ -11,6 +11,10 @@ const fontSchema = z.enum([
   'JetBrains Mono',
   'Roboto',
   'Merriweather',
+  'Kantumruy Pro',
+  'Moul',
+  'Battambang',
+  'Noto Serif Khmer',
 ]);
 
 export const updatePortfolioSchema = z.object({
@@ -49,6 +53,9 @@ export const updatePortfolioThemeSchema = z.object({
       'botanical',
       'cyber-hud',
       'zen-ink',
+      'angkor-heritage',
+      'royal-silk',
+      'lotus-pond',
     ])
     .optional(),
   applyThemeDefaults: z.boolean().optional().default(false),

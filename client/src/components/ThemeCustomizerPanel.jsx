@@ -9,6 +9,10 @@ const FONT_OPTIONS = [
   'JetBrains Mono',
   'Roboto',
   'Merriweather',
+  'Kantumruy Pro',
+  'Moul',
+  'Battambang',
+  'Noto Serif Khmer',
 ];
 
 export function ThemeCustomizerPanel({

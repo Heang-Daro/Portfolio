@@ -23,7 +23,7 @@ describe('Layout utilities and PortfolioRenderer', () => {
     expect(typeof PortfolioRenderer).toBe('function');
   });
 
-  it.each(['swiss-grid', 'synthwave', 'luxe-serif', 'scrapbook', 'comic-pop', 'botanical', 'cyber-hud', 'zen-ink'])('renders the %s layout with sample data', (slug) => {
+  it.each(['swiss-grid', 'synthwave', 'luxe-serif', 'scrapbook', 'comic-pop', 'botanical', 'cyber-hud', 'zen-ink', 'angkor-heritage', 'royal-silk', 'lotus-pond'])('renders the %s layout with sample data', (slug) => {
     const html = renderToStaticMarkup(
       createElement(PortfolioRenderer, {
         profile: { fullName: 'Alex Rivera', username: 'alex', professionalTitle: 'Designer', bio: 'Hello', socialLinks: { github: 'https://github.com' } },
@@ -40,4 +40,20 @@ describe('Layout utilities and PortfolioRenderer', () => {
     expect(html).toContain('Aster');
     expect(html).toContain('Acme');
   });
+
+  it.each(['angkor-heritage', 'royal-silk', 'lotus-pond'])('renders bilingual Khmer headings and native certificates in %s', (slug) => {
+    const html = renderToStaticMarkup(
+      createElement(PortfolioRenderer, {
+        profile: { fullName: 'Sok Dara', username: 'sokdara', socialLinks: {} },
+        portfolio: { themeSlug: slug },
+        experience: [{ _id: 'e1', position: 'Engineer', company: 'Acme', startDate: '2022-01-01', isCurrent: true }],
+        certificates: [{ _id: 'c1', title: 'Cloud Cert', issuer: 'AWS', issueDate: '2024-01-01' }],
+        disableReveal: true,
+      }),
+    );
+    expect(html).toContain('បទពិសោធន៍ការងារ');
+    expect(html).toContain('វិញ្ញាបនបត្រ');
+    expect(html.split('Cloud Cert').length - 1).toBe(1);
+  });
 });
+

@@ -24,6 +24,9 @@ const THEME_SLUGS = [
   'botanical',
   'cyber-hud',
   'zen-ink',
+  'angkor-heritage',
+  'royal-silk',
+  'lotus-pond',
 ];
 
 const themeSchema = new mongoose.Schema(

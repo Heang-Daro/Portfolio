@@ -23,6 +23,12 @@ import { ComicPopLayout } from './layouts/ComicPopLayout.jsx';
 import { BotanicalLayout } from './layouts/BotanicalLayout.jsx';
 import { CyberHudLayout } from './layouts/CyberHudLayout.jsx';
 import { ZenInkLayout } from './layouts/ZenInkLayout.jsx';
+import { AngkorHeritageLayout } from './layouts/AngkorHeritageLayout.jsx';
+import { RoyalSilkLayout } from './layouts/RoyalSilkLayout.jsx';
+import { LotusPondLayout } from './layouts/LotusPondLayout.jsx';
+
+// Layouts that render certificates themselves; the rest get the shared section below.
+const NATIVE_CERTIFICATE_THEMES = new Set(['aurora-orbit', 'angkor-heritage', 'royal-silk', 'lotus-pond']);
 
 const LAYOUT_COMPONENTS = {
   minimal: MinimalLayout,
@@ -47,6 +53,9 @@ const LAYOUT_COMPONENTS = {
   botanical: BotanicalLayout,
   'cyber-hud': CyberHudLayout,
   'zen-ink': ZenInkLayout,
+  'angkor-heritage': AngkorHeritageLayout,
+  'royal-silk': RoyalSilkLayout,
+  'lotus-pond': LotusPondLayout,
   modern: ModernSidebarLayout,
 };
 
@@ -129,7 +138,7 @@ export function PortfolioRenderer({
   return (
     <div className="ph-portfolio-premium" data-theme={themeSlug}>
       <LayoutComponent {...shared} />
-      {shared.showCerts && themeSlug !== 'aurora-orbit' && (
+      {shared.showCerts && !NATIVE_CERTIFICATE_THEMES.has(themeSlug) && (
         <section
           className="py-12 px-4 sm:px-6 border-t border-white/10"
           style={{

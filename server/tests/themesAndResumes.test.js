@@ -55,6 +55,9 @@ describe('Themes, Portfolio Settings & Resume PDF Export', () => {
       'botanical',
       'cyber-hud',
       'zen-ink',
+      'angkor-heritage',
+      'royal-silk',
+      'lotus-pond',
     ]);
     expect(themesRes.body.data.themes[0].category).toBe('Anyone');
 

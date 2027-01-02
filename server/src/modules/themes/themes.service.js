@@ -415,6 +415,60 @@ export const BUILT_IN_THEMES = [
     },
     isActive: true,
   },
+  {
+    slug: 'angkor-heritage',
+    name: 'Angkor Heritage',
+    category: 'Khmer',
+    description: 'Sandstone and gold with kbach ornament borders, a five-tower temple silhouette, and bilingual Khmer–English headings.',
+    defaultColors: {
+      primary: '#8b2e16',
+      background: '#f3e7cf',
+      surface: '#fbf5e8',
+      text: '#3b2415',
+      accent: '#b8860b',
+    },
+    defaultTypography: {
+      headingFont: 'Playfair Display',
+      bodyFont: 'Kantumruy Pro',
+    },
+    isActive: true,
+  },
+  {
+    slug: 'royal-silk',
+    name: 'Royal Silk',
+    category: 'Khmer',
+    description: 'Deep silk-woven backdrop with gold kbach bands, lotus emblems, Khmer numerals, and framed portrait.',
+    defaultColors: {
+      primary: '#6b1a3a',
+      background: '#1e0a14',
+      surface: '#2b1020',
+      text: '#f7ecd9',
+      accent: '#d4a537',
+    },
+    defaultTypography: {
+      headingFont: 'Playfair Display',
+      bodyFont: 'Kantumruy Pro',
+    },
+    isActive: true,
+  },
+  {
+    slug: 'lotus-pond',
+    name: 'Lotus Pond',
+    category: 'Khmer',
+    description: 'Gentle lotus pink and leaf green with water ripples, blooming lotus motifs, and soft rounded cards.',
+    defaultColors: {
+      primary: '#d9457a',
+      background: '#fbf6f1',
+      surface: '#ffffff',
+      text: '#2d3a33',
+      accent: '#2e7d5b',
+    },
+    defaultTypography: {
+      headingFont: 'Playfair Display',
+      bodyFont: 'Kantumruy Pro',
+    },
+    isActive: true,
+  },
 ];
 
 export async function ensureDefaultThemes() {
