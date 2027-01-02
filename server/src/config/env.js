@@ -20,7 +20,7 @@ const envSchema = z.object({
     : z.string().min(16).default('dev_refresh_secret_key_change_in_prod_32chars'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
-  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_ID: z.string().trim().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),

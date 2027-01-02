@@ -75,6 +75,11 @@ async function createTokenSession({ user, familyId = generateUuid(), metadata = 
 }
 
 export async function verifyGoogleIdToken(idToken) {
+  // Without a client ID we cannot tell whether a token was issued for this app.
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw new ApiError(503, 'Google sign-in is not configured');
+  }
+
   const response = await fetch(
     `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
   );
@@ -88,7 +93,7 @@ export async function verifyGoogleIdToken(idToken) {
     throw new ApiError(401, 'Invalid Google token payload');
   }
 
-  if (env.GOOGLE_CLIENT_ID && payload.aud !== env.GOOGLE_CLIENT_ID) {
+  if (payload.aud !== env.GOOGLE_CLIENT_ID) {
     throw new ApiError(401, 'Google token audience mismatch');
   }
 
