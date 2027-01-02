@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth } from '../../middleware/auth.js';
-import { authLimiter } from '../../middleware/rateLimiters.js';
+import { authLimiter, emailLimiter } from '../../middleware/rateLimiters.js';
 import * as authController from './auth.controller.js';
 import {
   forgotPasswordSchema,
@@ -20,9 +20,10 @@ router.post('/google', authLimiter, validate({ body: googleAuthSchema }), authCo
 router.post('/refresh', authController.refresh);
 router.post('/logout', authController.logout);
 router.post('/logout-all', requireAuth, authController.logoutAll);
-router.post('/forgot-password', authLimiter, validate({ body: forgotPasswordSchema }), authController.forgotPassword);
+router.post('/forgot-password', emailLimiter, validate({ body: forgotPasswordSchema }), authController.forgotPassword);
 router.post('/reset-password', authLimiter, validate({ body: resetPasswordSchema }), authController.resetPassword);
 router.post('/verify-email', validate({ body: verifyEmailSchema }), authController.verifyEmail);
+router.post('/resend-verification', requireAuth, emailLimiter, authController.resendVerification);
 router.get('/me', requireAuth, authController.me);
 
 export default router;
